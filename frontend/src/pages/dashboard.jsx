@@ -3,7 +3,11 @@ import { useLocation } from 'react-router-dom'
 import { Line, Bar, Scatter } from 'react-chartjs-2'
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend } from 'chart.js'
 import { MapContainer, TileLayer, useMap } from 'react-leaflet'
+import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+if (typeof window !== 'undefined') {
+  window.L = L
+}
 import 'leaflet.heat'
 import '../styles/dashboard.css'
 import Arima from 'arima'
@@ -59,7 +63,7 @@ function Heatmap({ earthquakeData }) {
       const magnitude = eq.properties.mag
       bounds.push([latitude, longitude])
 
-      return window.L.circleMarker([latitude, longitude], {
+      return L.circleMarker([latitude, longitude], {
         radius: magnitude * 2.5,
         color: '#d32f2f',
         fillColor: '#ef5350',
