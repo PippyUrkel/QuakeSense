@@ -1,0 +1,192 @@
+/* ===== Dashboard Layout ===== */
+.dashboard-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.dashboard-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+}
+
+/* ===== Grid Layout ===== */
+.dashboard-flex {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas:
+    "a a b"
+    "c d b"
+    "e f g"
+    "h i i";
+  gap: 20px;
+}
+
+.dashboard-item {
+  background-color: var(--bg-card);
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.2s ease;
+}
+.dashboard-item:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.dashboard-item:nth-child(1) { grid-area: a; }
+.dashboard-item:nth-child(2) { grid-area: b; }
+.dashboard-item:nth-child(3) { grid-area: c; }
+.dashboard-item:nth-child(4) { grid-area: d; }
+.dashboard-item:nth-child(5) { grid-area: e; }
+.dashboard-item:nth-child(6) { grid-area: f; }
+.dashboard-item:nth-child(7) { grid-area: g; }
+.dashboard-item:nth-child(8) { grid-area: h; }
+.dashboard-item:nth-child(9) { grid-area: i; }
+
+.dashboard-item:nth-child(1),
+.dashboard-item:nth-child(2),
+.dashboard-item:nth-child(9) {
+  min-height: 320px;
+}
+
+/* ===== Chart Titles ===== */
+.dashboard-item-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--divider);
+}
+
+/* ===== Chart Content ===== */
+.dashboard-item-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.dashboard-item-content canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 300px;
+}
+
+/* ===== Correlation Matrix ===== */
+.correlation-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+.correlation-matrix th,
+.correlation-matrix td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+}
+.correlation-matrix th {
+  background-color: var(--accent-light);
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.correlation-matrix td {
+  background-color: var(--bg-card);
+}
+
+/* ===== Leaflet in Dashboard ===== */
+.dashboard-item .leaflet-container {
+  width: 100% !important;
+  height: 320px !important;
+  border-radius: var(--radius-sm);
+  z-index: 1;
+}
+
+/* ===== Summary Card ===== */
+.summary-box {
+  padding: 0;
+}
+.summary-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--divider);
+}
+.param-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: 0.875rem;
+}
+.param-row:last-child {
+  border-bottom: none;
+}
+.param-row strong {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+.param-row span {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ===== Dashboard Loading ===== */
+.dashboard-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  color: var(--text-tertiary);
+  font-size: 0.95rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1100px) {
+  .dashboard-flex {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-areas:
+      "a a"
+      "b b"
+      "c d"
+      "e f"
+      "g g"
+      "h h"
+      "i i";
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-container {
+    padding: 12px;
+  }
+  .dashboard-flex {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "a" "b" "c" "d" "e" "f" "g" "h" "i";
+    gap: 12px;
+  }
+  .dashboard-item {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,238 @@
+/* ===== Navbar ===== */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  height: 64px;
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  transition: background-color 0.3s ease;
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar-logo .logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.navbar-logo h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navbar-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.navbar-links a:hover {
+  background-color: var(--accent-light);
+  color: var(--accent);
+}
+
+/* ===== Home Page Layout ===== */
+.main-container {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  padding: 24px;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ===== Form Panel ===== */
+.form-section {
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  height: fit-content;
+  /* position: sticky; */
+  top: 88px;
+}
+
+.form-section .MuiTextField-root {
+  width: 100%;
+}
+
+/* ===== Map Panel ===== */
+.map-section {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  min-height: 500px;
+  height: calc(100vh - 112px);
+  max-height: 700px;
+  background-color: var(--bg-card);
+}
+
+.map-section .leaflet-container {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+/* ===== Results Table Section ===== */
+.output-section {
+  grid-column: 1 / -1;
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  max-height: 520px;
+  overflow: auto;
+}
+
+.output-section .MuiTable-root {
+  background-color: transparent;
+}
+
+/* ===== Coordinate Display ===== */
+.coord-display {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.coord-chip {
+  flex: 1;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.coord-chip .label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+  margin-bottom: 2px;
+}
+
+.coord-chip .value {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Buttons ===== */
+button.MuiButton-containedPrimary {
+  background-color: var(--accent) !important;
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm) !important;
+  padding: 10px 24px;
+  text-transform: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s;
+}
+button.MuiButton-containedPrimary:hover {
+  background-color: var(--accent-hover) !important;
+}
+
+button.MuiButton-containedSecondary {
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm) !important;
+  padding: 10px 24px;
+  text-transform: none !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+button.MuiButton-containedSecondary:hover {
+  background-color: var(--border) !important;
+}
+
+button.MuiButton-root.search-btn,
+button.search-btn {
+  background-color: #FFC92C !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm) !important;
+  padding: 10px 24px;
+  text-transform: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s;
+}
+button.MuiButton-root.search-btn:hover,
+button.search-btn:hover {
+  background-color: #e5b425 !important;
+  color: #000000 !important;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .main-container {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 16px;
+  }
+  .form-section {
+    position: static;
+  }
+  .map-section {
+    min-height: 350px;
+    height: 50vh;
+    max-height: 450px;
+  }
+  .output-section {
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 0 12px;
+    height: 56px;
+  }
+  .navbar-logo h1 {
+    font-size: 1rem;
+  }
+  .navbar-links a {
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+  .main-container {
+    padding: 12px;
+  }
+  .map-section {
+    min-height: 280px;
+    height: 40vh;
+  }
+}

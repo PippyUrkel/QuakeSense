@@ -1,0 +1,45 @@
+.about-container {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 40px;
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.about-container .MuiTypography-h4 {
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+}
+
+.about-container .MuiTypography-h5 {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 32px;
+  margin-bottom: 12px;
+}
+
+.about-container .MuiTypography-body1 {
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--divider);
+}
+
+.footer .MuiTypography-root {
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 600px) {
+  .about-container {
+    margin: 16px;
+    padding: 24px;
+  }
+}
