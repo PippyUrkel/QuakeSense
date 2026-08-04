@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
-import './App.css'
-import AboutUs from './AboutUs'
+import './styles/App.css'
+import AboutUs from './pages/AboutUs'
 import quakeLogo from './assets/logo.png'
 
 import axios from 'axios'
@@ -22,8 +22,8 @@ import {
 } from '@mui/material'
 import { MapContainer, TileLayer, Marker, Circle, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import Dashboard from './dashboard.jsx'
-import Loader from './Loader.jsx'
+import Dashboard from './pages/dashboard.jsx'
+import Loader from './components/Loader.jsx'
 function LocationPicker({ setLatitude, setLongitude }) {
   useMapEvents({
     click: (e) => {
@@ -53,10 +53,20 @@ function App() {
     setLoading(true)
     setFetched(false)
     try {
-      const response = await axios.get('http://localhost:3000/earthquakes', {
-        params: { starttime, endtime, minmagnitude, latitude, longitude, maxradiuskm, orderby },
-      })
-      setEarthquakes(response.data)
+      const usgsUrl = 'https://earthquake.usgs.gov/fdsnws/event/1/query'
+      const params = {
+          format: 'geojson',
+          starttime,
+          endtime,
+          minmagnitude,
+          latitude,
+          longitude,
+          maxradiuskm,
+          orderby,
+      }
+      const response = await axios.get(usgsUrl, { params })
+      const data = response.data.features.slice(0, 120)
+      setEarthquakes(data)
     } catch (error) {
       console.error('Error fetching earthquake data:', error.message)
       setEarthquakes([])

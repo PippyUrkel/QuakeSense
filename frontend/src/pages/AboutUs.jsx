@@ -1,10 +1,12 @@
 import React from 'react'
-import './AboutUs.css'
+import '../styles/AboutUs.css'
+import MatrixBackground from '../components/MatrixBackground'
 import { Container, Typography, Box } from '@mui/material'
 
 const AboutUs = () => {
 return (
     <Container maxWidth="md" className="about-container">
+    <MatrixBackground />
     <Typography variant="h4" gutterBottom>
         About Quake Sense
     </Typography>

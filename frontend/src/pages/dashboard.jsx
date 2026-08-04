@@ -5,9 +5,10 @@ import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement
 import { MapContainer, TileLayer, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.heat'
-import './dashboard.css'
+import '../styles/dashboard.css'
 import axios from 'axios'
-import Summary from './Summary.jsx'
+import Arima from 'arima'
+import Summary from '../components/Summary.jsx'
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend)
 
 
@@ -73,8 +74,14 @@ function Dashboard() {
     useEffect(() => {
         const fetchPredictions = async () => {
         try {
-            const response = await axios.post('http://localhost:3000/predict', { earthquakeData: earthquakes })
-            const { timeSeries, predictions: predictedData, confidenceIntervals: ci } = response.data
+            const magnitudes = earthquakes.map((eq) => eq.properties.mag)
+            const arima = new Arima({ p: 2, d: 1, q: 2, verbose: false }).train(magnitudes)
+            const futureSteps = 12
+            const [predictedData, ci] = arima.predict(futureSteps)
+            const timeSeries = earthquakes.map((eq) => ({
+                date: new Date(eq.properties.time).toISOString().split('T')[0],
+                magnitude: eq.properties.mag,
+            }))
             setTimeSeriesData(timeSeries)
             setPredictions(predictedData)
             setConfidenceIntervals(ci)

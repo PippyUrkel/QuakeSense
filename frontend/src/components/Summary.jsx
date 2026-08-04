@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from "react";
 import { useLocation } from 'react-router-dom';
-import './Summary.css'; // Import your CSS file for styling
+import '../styles/Summary.css'; // Import your CSS file for styling
 const Summary = () => {
     const location = useLocation();
     const {
