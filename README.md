@@ -1,85 +1,60 @@
-# 🌍 QuakeSense - Real-Time Earthquake Data Visualizer
+<div align="center">
 
-QuakeSense is a web-based application that fetches real-time seismic activity data from the USGS API and visualizes it using modern JavaScript tools like **React**, **Chart.js**, and **Leaflet**. It helps users understand earthquake patterns through interactive maps, graphs, and lightweight data analytics — **all on the frontend**.
+<a href="https://github.com/PippyUrkel/QuakeSense">
+    <img src="./frontend/src/assets/logo.svg" alt="QuakeSense Logo" title="QuakeSense Logo" width="90"/>
+</a>
 
----
+# QuakeSense
 
-## 👨‍💻 Team Members
+### Real-Time Earthquake Data Visualizer & Analytics Dashboard
 
-| Roll Number | Name              |
-|-------------|-------------------|
-| 10325       | AbuHamza AbuZafar |
-| 10338       | Andre Dsouza      |
-| 10353       | Alroy Lopes       |
+Fetch, analyze, and visualize global seismic activity data directly from the USGS API with interactive maps, statistical breakdowns, and client-side ARIMA time series predictions.
 
----
+<br>
 
-## 🧠 Problem Statement
+[![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
+[![USGS API](https://img.shields.io/badge/Data-USGS_API-000000)](https://earthquake.usgs.gov/)
 
-Raw seismic data provided by official sources like the USGS is complex and non-visual. Our goal is to present this earthquake data in a visually understandable and interactive way for the general public, students, and researchers — **without requiring backend processing**.
+</div>
 
----
+## Features
 
-## 🚀 Features
+- Real-time global earthquake feeds powered directly by the USGS API.
+- Interactive location picker map with dynamic radius overlays.
+- Dynamic theme switching with light and dark mode map tile layers.
+- Client-side ARIMA forecasting model for magnitude prediction.
+- Time-series magnitude visualization and trend analysis.
+- Magnitude frequency distribution and depth correlation scatter plots.
+- Epicenter correlation matrix calculating statistical relationships.
+- Earthquake frequency breakdown by UTC time of day.
+- Regional magnitude spread and heatmap intensity rendering.
+- Modern responsive layout optimized for mobile and desktop screens.
 
-- 🔄 **Live Earthquake Feed** via USGS API
-- 🌐 **Map Visualization** with markers for recent quakes
-- 📊 **Dynamic Charts** including:
-  - Line Chart (Time vs Magnitude)
-  - Scatter Plot (Lat vs Long)
-  - Box Plot (Magnitude spread)
-  - Bar Chart (Region-wise breakdown)
-  - Heatmap (Density estimate)
-  - Trend Line (Basic prediction)
-- 📱 Fully responsive design
-  
-![image](https://github.com/PippyUrkel/QuakeSense/blob/master/frontend/src/assets/homepage.png)
-![image](https://github.com/PippyUrkel/QuakeSense/blob/master/frontend/src/assets/dashboard1.png)
-![image](https://github.com/PippyUrkel/QuakeSense/blob/master/frontend/src/assets/dashboard2.png)
+## Preview
 
----
+![Homepage](./frontend/src/assets/homepage.png)
 
-## 🏗️ Tech Stack
+![Dashboard Overview](./frontend/src/assets/dashboard1.png)
 
-| Tech        | Use                          |
-|-------------|-------------------------------|
-| **React.js**        | SPA & UI rendering               |
-| **Chart.js** + `react-chartjs-2` | Graphing and charting        |
-| **Leaflet.js**      | Interactive maps                |
-| **Fetch API**       | Real-time data from USGS        |
-| **Vercel**          | Deployment platform              |
+![Dashboard Analytics](./frontend/src/assets/dashboard2.png)
 
----
+## Project Highlights
 
-## 📡 Data Source
+- Client-only architecture requiring no backend server infrastructure
+- Interactive Leaflet mapping with locked coordinate boundaries
+- Comprehensive statistical analysis and ARIMA predictive modeling
+- Flat modern interface supporting dynamic light and dark themes
+- Fully responsive grid design for desktop and mobile viewports
 
-**USGS Earthquake API**  
-Endpoint: [https://earthquake.usgs.gov/fdsnws/event/1/](https://earthquake.usgs.gov/fdsnws/event/1/)  
-The API provides real-time JSON data for global earthquakes.
+## Contributing
 
----
+Contributions, feature requests, and bug reports are welcome.
+If you would like to contribute:
 
-## 📈 Visualizations
+1. Fork the repository.
+2. Create a feature branch.
+3. Commit your changes.
+4. Open a Pull Request.
 
-Each chart is rendered dynamically based on the latest data:
-- **Line Chart**: Magnitude over time
-- **Scatter Plot**: Coordinates of epicenters
-- **Bar Chart**: Count of quakes by region
-- **Box Plot**: Statistical spread of magnitudes
-- **Heatmap**: Approximated intensity zones
-- **Trend Graph**: Future quake estimation using linear extrapolation
-
----
-
-## ⚙️ Installation & Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/PippyUrkel/QuakeSense.git
-cd QuakeSense
-
-# Install dependencies
-npm install
-
-# Run locally
-npm run dev
+Please open an issue first if you would like to discuss a significant feature or change.
