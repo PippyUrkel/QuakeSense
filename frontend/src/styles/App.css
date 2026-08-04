@@ -73,7 +73,7 @@
   box-shadow: var(--shadow-sm);
   padding: 24px;
   height: fit-content;
-  position: sticky;
+  /* position: sticky; */
   top: 88px;
 }
 
@@ -176,6 +176,24 @@ button.MuiButton-containedSecondary {
 }
 button.MuiButton-containedSecondary:hover {
   background-color: var(--border) !important;
+}
+
+button.MuiButton-root.search-btn,
+button.search-btn {
+  background-color: #FFC92C !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm) !important;
+  padding: 10px 24px;
+  text-transform: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s;
+}
+button.MuiButton-root.search-btn:hover,
+button.search-btn:hover {
+  background-color: #e5b425 !important;
+  color: #000000 !important;
 }
 
 /* ===== Responsive ===== */

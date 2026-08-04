@@ -37,15 +37,17 @@ const MoonIcon = (props) => (
     <path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
   </DarkModeIcon>
 )
-const SearchIcon = () => <span style={{ fontSize: '1rem' }}>🔍</span>
+const SearchIcon = () => <span style={{ fontSize: '1rem' }}>🌐</span>
 const OpenLinkIcon = () => <span style={{ fontSize: '0.9rem' }}>↗</span>
 
 function LocationPicker({ setLatitude, setLongitude }) {
   useMapEvents({
     click: (e) => {
-      const { lat, lng } = e.latlng
-      setLatitude(lat)
-      setLongitude(lng)
+      const wrapped = e.latlng.wrap()
+      const lat = Math.max(-85, Math.min(85, wrapped.lat))
+      const lng = Math.max(-180, Math.min(180, wrapped.lng))
+      setLatitude(lat.toFixed(4))
+      setLongitude(lng.toFixed(4))
     },
   })
   return null
@@ -173,10 +175,10 @@ function App() {
 
                     <Button
                       variant="contained"
-                      color="primary"
+                      className="search-btn"
                       onClick={fetchEarthquakes}
                       disabled={loading}
-                      startIcon={loading ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <SearchIcon />}
+                      startIcon={loading ? <CircularProgress size={16} sx={{ color: '#000' }} /> : <SearchIcon />}
                       fullWidth
                       sx={{ mt: 1 }}
                     >
@@ -190,11 +192,20 @@ function App() {
                   <MapContainer
                     center={[28.3949, 84.124]}
                     zoom={4}
+                    minZoom={2}
+                    maxBounds={[[-85, -180], [85, 180]]}
+                    maxBoundsViscosity={1.0}
+                    worldCopyJump={false}
                     style={{ height: '100%', width: '100%' }}
                   >
                     <TileLayer
-                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                      attribution="&copy; OpenStreetMap contributors"
+                      key={theme}
+                      url={
+                        theme === 'dark'
+                          ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                          : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+                      }
+                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
                     />
                     <LocationPicker setLatitude={setLatitude} setLongitude={setLongitude} />
                     {latitude && longitude && (
@@ -203,7 +214,12 @@ function App() {
                         <Circle
                           center={[latitude, longitude]}
                           radius={maxradiuskm * 1000}
-                          pathOptions={{ color: '#1976d2', fillColor: '#1976d2', fillOpacity: 0.1, weight: 2 }}
+                          pathOptions={{
+                            color: theme === 'dark' ? '#64b5f6' : '#1976d2',
+                            fillColor: theme === 'dark' ? '#64b5f6' : '#1976d2',
+                            fillOpacity: 0.15,
+                            weight: 2
+                          }}
                         />
                       </>
                     )}

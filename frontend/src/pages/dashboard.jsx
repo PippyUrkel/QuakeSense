@@ -21,6 +21,22 @@ const chartColors = {
   purple: { border: '#7b1fa2', bg: 'rgba(123, 31, 162, 0.15)' },
 }
 
+/* ===== Theme Observer Hook ===== */
+function useCurrentTheme() {
+  const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || 'dark')
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark'
+      setTheme(currentTheme)
+    })
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => observer.disconnect()
+  }, [])
+
+  return theme
+}
+
 const chartOptions = {
   maintainAspectRatio: false,
   plugins: {
@@ -69,6 +85,7 @@ function Heatmap({ earthquakeData }) {
 
 /* ===== Dashboard Component ===== */
 function Dashboard() {
+  const theme = useCurrentTheme()
   const location = useLocation()
   const { earthquakes } = location.state || { earthquakes: [] }
   const [timeSeriesData, setTimeSeriesData] = useState([])
@@ -282,8 +299,24 @@ function Dashboard() {
           <div className="dashboard-item">
             <h2 className="dashboard-item-title">Earthquake Map</h2>
             <div className="dashboard-item-content">
-              <MapContainer center={[37.7749, -122.4194]} zoom={5} style={{ height: '320px', width: '100%' }}>
-                <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
+              <MapContainer
+                center={[37.7749, -122.4194]}
+                zoom={3}
+                minZoom={2}
+                maxBounds={[[-85, -180], [85, 180]]}
+                maxBoundsViscosity={1.0}
+                worldCopyJump={false}
+                style={{ height: '320px', width: '100%' }}
+              >
+                <TileLayer
+                  key={theme}
+                  url={
+                    theme === 'dark'
+                      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+                  }
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                />
                 <Heatmap earthquakeData={earthquakes} />
               </MapContainer>
             </div>
