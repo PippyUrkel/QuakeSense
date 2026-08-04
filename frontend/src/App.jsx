@@ -2,11 +2,10 @@ import { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
 import './styles/App.css'
 import AboutUs from './pages/AboutUs'
-import quakeLogo from './assets/logo.png'
-
+import Dashboard from './pages/dashboard.jsx'
+import quakeLogo from './assets/logo.svg'
 import axios from 'axios'
 import {
-  Container,
   TextField,
   Button,
   Table,
@@ -19,11 +18,28 @@ import {
   Typography,
   Box,
   CircularProgress,
+  Chip,
+  IconButton,
 } from '@mui/material'
 import { MapContainer, TileLayer, Marker, Circle, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import Dashboard from './pages/dashboard.jsx'
-import Loader from './components/Loader.jsx'
+import LightModeIcon from '@mui/material/SvgIcon'
+import DarkModeIcon from '@mui/material/SvgIcon'
+
+/* Lightweight inline SVG icons */
+const SunIcon = (props) => (
+  <LightModeIcon {...props} viewBox="0 0 24 24">
+    <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z" />
+  </LightModeIcon>
+)
+const MoonIcon = (props) => (
+  <DarkModeIcon {...props} viewBox="0 0 24 24">
+    <path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
+  </DarkModeIcon>
+)
+const SearchIcon = () => <span style={{ fontSize: '1rem' }}>🔍</span>
+const OpenLinkIcon = () => <span style={{ fontSize: '0.9rem' }}>↗</span>
+
 function LocationPicker({ setLatitude, setLongitude }) {
   useMapEvents({
     click: (e) => {
@@ -34,7 +50,6 @@ function LocationPicker({ setLatitude, setLongitude }) {
   })
   return null
 }
-
 
 function App() {
   const [starttime, setStarttime] = useState('')
@@ -47,22 +62,30 @@ function App() {
   const [earthquakes, setEarthquakes] = useState([])
   const [loading, setLoading] = useState(false)
   const [fetched, setFetched] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
-  
+  const [theme, setTheme] = useState('dark')
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light')
+  }
+
   const fetchEarthquakes = async () => {
     setLoading(true)
     setFetched(false)
     try {
       const usgsUrl = 'https://earthquake.usgs.gov/fdsnws/event/1/query'
       const params = {
-          format: 'geojson',
-          starttime,
-          endtime,
-          minmagnitude,
-          latitude,
-          longitude,
-          maxradiuskm,
-          orderby,
+        format: 'geojson',
+        starttime,
+        endtime,
+        minmagnitude,
+        latitude,
+        longitude,
+        maxradiuskm,
+        orderby,
       }
       const response = await axios.get(usgsUrl, { params })
       const data = response.data.features.slice(0, 120)
@@ -76,120 +99,98 @@ function App() {
     }
   }
 
-  // const fetchData = async () => {
-  //   try {
-  //     const response = await axios.get('http://localhost:3000/earthquakes');
-  //     const { starttime, endtime, minmagnitude, latitude, longitude, maxradiuskm, orderby } = response.data; // Example structure
-  //     setStarttime(starttime);
-  //     setEndtime(endtime);
-  //     setMinmagnitude(minmagnitude);
-  //     setLatitude(latitude);
-  //     setLongitude(longitude);
-  //     setMaxradiuskm(maxradiuskm);
-  //     setOrderby(orderby);
-  //   } catch (error) {
-  //     console.error('Error fetching data:', error);
-  //   }
-  // }
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 3500) // loader duration in ms
-    
-    return () => clearTimeout(timer)
+  const getMagnitudeColor = (mag) => {
+    if (mag >= 7) return '#d32f2f'
+    if (mag >= 5) return '#f57c00'
+    if (mag >= 3) return '#fbc02d'
+    return '#388e3c'
   }
-  , [])
-  if (isLoading) {
-      return (
-        <Loader />
-      )
-    }
 
   return (
     <Router>
       <>
+        {/* ===== Navbar ===== */}
         <nav className="navbar">
           <div className="navbar-logo">
-            <img src={quakeLogo} alt="Quake Sense Logo" className="logo" />
-            <h1>QUAKE SENSE</h1>
+            <img src={quakeLogo} alt="QuakeSense" className="logo" />
+            <h1>QuakeSense</h1>
           </div>
           <div className="navbar-links">
             <Link to="/">Home</Link>
-            {/* <Link to="/dashboard">Dashboard</Link> */}
-            <Link to="/about">About Us</Link>
+            <Link to="/about">About</Link>
+            <IconButton onClick={toggleTheme} size="small" sx={{ ml: 1, color: 'var(--text-secondary)' }}>
+              {theme === 'light' ? <MoonIcon fontSize="small" /> : <SunIcon fontSize="small" />}
+            </IconButton>
           </div>
         </nav>
 
-  
         <Routes>
+          {/* ===== Home Page ===== */}
           <Route
             path="/"
             element={
               <div className="main-container">
+                {/* Form Panel */}
                 <div className="form-section">
-                  <Container maxWidth="md" sx={{ padding: 4 }}>
-                    <Typography variant="h4" component="h1" gutterBottom>
-                      Earthquake Data Fetcher
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 4 }}>
-                      {/* Form Inputs */}
-                      <TextField
-                        label="Start Time"
-                        type="date"
-                        InputLabelProps={{ shrink: true }}
-                        value={starttime}
-                        onChange={(e) => setStarttime(e.target.value)}
-                      />
-                      <TextField
-                        label="End Time"
-                        type="date"
-                        InputLabelProps={{ shrink: true }}
-                        value={endtime}
-                        onChange={(e) => setEndtime(e.target.value)}
-                      />
-                      <TextField
-                        label="Min Magnitude"
-                        type="number"
-                        value={minmagnitude}
-                        onChange={(e) => setMinmagnitude(e.target.value)}
-                      />
-                      <TextField
-                        label="Max Radius (km)"
-                        type="number"
-                        value={maxradiuskm}
-                        onChange={(e) => setMaxradiuskm(e.target.value)}
-                      />
-                      <TextField
-                        label="Order By"
-                        type="text"
-                        value={orderby}
-                        onChange={(e) => setOrderby(e.target.value)}
-                        helperText="Options: time, magnitude"
-                      />
-                      <Typography variant="body1">
-                        Selected Latitude: {latitude || 'Not selected'}
-                      </Typography>
-                      <Typography variant="body1">
-                        Selected Longitude: {longitude || 'Not selected'}
-                      </Typography>
-  
-                      <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={fetchEarthquakes}
-                        disabled={loading}
-                      >
-                        {loading ? 'Fetching...' : 'Fetch Earthquakes'}
-                      </Button>
+                  <Typography variant="subtitle2" sx={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, fontSize: '0.75rem', mb: 2 }}>
+                    Search Parameters
+                  </Typography>
+
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                    <Box sx={{ display: 'flex', gap: 1.5 }}>
+                      <TextField label="Start Date" type="date" size="small" InputLabelProps={{ shrink: true }} value={starttime} onChange={(e) => setStarttime(e.target.value)} fullWidth />
+                      <TextField label="End Date" type="date" size="small" InputLabelProps={{ shrink: true }} value={endtime} onChange={(e) => setEndtime(e.target.value)} fullWidth />
                     </Box>
-                  </Container>
+                    <Box sx={{ display: 'flex', gap: 1.5 }}>
+                      <TextField label="Min Magnitude" type="number" size="small" value={minmagnitude} onChange={(e) => setMinmagnitude(e.target.value)} fullWidth />
+                      <TextField label="Radius (km)" type="number" size="small" value={maxradiuskm} onChange={(e) => setMaxradiuskm(e.target.value)} fullWidth />
+                    </Box>
+                    <TextField
+                      label="Order By"
+                      type="text"
+                      size="small"
+                      value={orderby}
+                      onChange={(e) => setOrderby(e.target.value)}
+                      helperText="time or magnitude"
+                      fullWidth
+                    />
+
+                    {/* Coordinate Display */}
+                    <div className="coord-display">
+                      <div className="coord-chip">
+                        <span className="label">Latitude</span>
+                        <span className="value">{latitude ? Number(latitude).toFixed(4) : '—'}</span>
+                      </div>
+                      <div className="coord-chip">
+                        <span className="label">Longitude</span>
+                        <span className="value">{longitude ? Number(longitude).toFixed(4) : '—'}</span>
+                      </div>
+                    </div>
+
+                    <Typography variant="caption" sx={{ color: 'var(--text-tertiary)', mt: -0.5 }}>
+                      Click on the map to select a location
+                    </Typography>
+
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={fetchEarthquakes}
+                      disabled={loading}
+                      startIcon={loading ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : <SearchIcon />}
+                      fullWidth
+                      sx={{ mt: 1 }}
+                    >
+                      {loading ? 'Searching...' : 'Search Earthquakes'}
+                    </Button>
+                  </Box>
                 </div>
-  
+
+                {/* Map Panel */}
                 <div className="map-section">
                   <MapContainer
                     center={[28.3949, 84.124]}
-                    zoom={6}
-                    style={{ height: '300px', width: '100%' }}
+                    zoom={4}
+                    style={{ height: '100%', width: '100%' }}
                   >
                     <TileLayer
                       url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -202,73 +203,92 @@ function App() {
                         <Circle
                           center={[latitude, longitude]}
                           radius={maxradiuskm * 1000}
-                          pathOptions={{ color: 'blue', fillColor: 'blue', fillOpacity: 0.2 }}
+                          pathOptions={{ color: '#1976d2', fillColor: '#1976d2', fillOpacity: 0.1, weight: 2 }}
                         />
                       </>
                     )}
                   </MapContainer>
                 </div>
-  
+
+                {/* Results Section */}
                 <div className="output-section">
                   {loading ? (
-                    <Box display="flex" justifyContent="center" alignItems="center" mt={4}>
-                      <CircularProgress />
+                    <Box display="flex" justifyContent="center" alignItems="center" py={6}>
+                      <CircularProgress size={32} />
                     </Box>
                   ) : earthquakes.length > 0 ? (
                     <>
-                      <TableContainer component={Paper}>
-                        <Table>
+                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                        <Typography variant="subtitle2" sx={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, fontSize: '0.75rem' }}>
+                          Results — {earthquakes.length} earthquakes found
+                        </Typography>
+                        <Button
+                          variant="contained"
+                          color="secondary"
+                          size="small"
+                          component={Link}
+                          to="/dashboard"
+                          state={{ earthquakes, starttime, endtime, minmagnitude, latitude, longitude, maxradiuskm, orderby }}
+                        >
+                          Open Dashboard →
+                        </Button>
+                      </Box>
+                      <TableContainer component={Paper} elevation={0} sx={{ backgroundColor: 'transparent !important', boxShadow: 'none !important' }}>
+                        <Table size="small">
                           <TableHead>
                             <TableRow>
-                              <TableCell><strong>Magnitude</strong></TableCell>
-                              <TableCell><strong>Place</strong></TableCell>
-                              <TableCell><strong>Time</strong></TableCell>
-                              <TableCell><strong>Details</strong></TableCell>
+                              <TableCell>Magnitude</TableCell>
+                              <TableCell>Place</TableCell>
+                              <TableCell>Time</TableCell>
+                              <TableCell align="right">Details</TableCell>
                             </TableRow>
                           </TableHead>
                           <TableBody>
                             {earthquakes.map((eq, index) => (
-                              <TableRow key={index}>
-                                <TableCell>{eq.properties.mag}</TableCell>
-                                <TableCell>{eq.properties.place}</TableCell>
-                                <TableCell>{new Date(eq.properties.time).toLocaleString()}</TableCell>
+                              <TableRow key={index} sx={{ '&:hover': { backgroundColor: 'var(--accent-light)' } }}>
                                 <TableCell>
-                                  <a href={eq.properties.url} target="_blank" rel="noopener noreferrer">
-                                    More Info
-                                  </a>
+                                  <Chip
+                                    label={eq.properties.mag?.toFixed(1)}
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: getMagnitudeColor(eq.properties.mag),
+                                      color: '#fff',
+                                      fontWeight: 700,
+                                      fontSize: '0.75rem',
+                                      height: '24px',
+                                    }}
+                                  />
+                                </TableCell>
+                                <TableCell sx={{ maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {eq.properties.place}
+                                </TableCell>
+                                <TableCell sx={{ whiteSpace: 'nowrap', color: 'var(--text-secondary) !important', fontSize: '0.825rem' }}>
+                                  {new Date(eq.properties.time).toLocaleString()}
+                                </TableCell>
+                                <TableCell align="right">
+                                  <IconButton size="small" component="a" href={eq.properties.url} target="_blank" rel="noopener noreferrer" sx={{ color: 'var(--accent)' }}>
+                                    <OpenLinkIcon />
+                                  </IconButton>
                                 </TableCell>
                               </TableRow>
                             ))}
                           </TableBody>
                         </Table>
                       </TableContainer>
-                      <Box mt={4} display="flex" justifyContent="center">
-                      <Button
-                        variant="contained"
-                        color="secondary"
-                        component={Link}
-                        to="/dashboard"
-                        state={{
-                          earthquakes,
-                          starttime,
-                          endtime,
-                          minmagnitude,
-                          latitude,
-                          longitude,
-                          maxradiuskm,
-                          orderby
-                        }}
-                      >
-                        Go to Dashboard
-                      </Button>
-
-                      </Box>
                     </>
                   ) : fetched ? (
-                    <Typography variant="body1" align="center" mt={4}>
-                      No earthquake data matched your search criteria. Please adjust your filters and try again.
-                    </Typography>
-                  ) : null}
+                    <Box py={6} textAlign="center">
+                      <Typography variant="body2" sx={{ color: 'var(--text-tertiary)' }}>
+                        No earthquakes matched your criteria. Try adjusting the filters.
+                      </Typography>
+                    </Box>
+                  ) : (
+                    <Box py={6} textAlign="center">
+                      <Typography variant="body2" sx={{ color: 'var(--text-tertiary)' }}>
+                        Select a location on the map and set your parameters to search.
+                      </Typography>
+                    </Box>
+                  )}
                 </div>
               </div>
             }
@@ -279,7 +299,6 @@ function App() {
       </>
     </Router>
   )
-  
 }
 
 export default App
