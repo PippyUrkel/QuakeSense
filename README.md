@@ -6,9 +6,9 @@
 
 # QuakeSense
 
-### Real-Time Earthquake Data Visualizer & Analytics Dashboard
+### Real-Time Earthquake Analytics & Visualization Dashboard
 
-Fetch, analyze, and visualize global seismic activity data directly from the USGS API with interactive maps, statistical breakdowns, and client-side ARIMA time series predictions.
+Explore, analyze, and visualize global seismic activity using real-time USGS earthquake data through interactive maps, statistical dashboards, and client-side ARIMA forecasting.
 
 <br>
 
@@ -18,43 +18,52 @@ Fetch, analyze, and visualize global seismic activity data directly from the USG
 
 </div>
 
+---
+
 ## Features
 
-- Real-time global earthquake feeds powered directly by the USGS API.
-- Interactive location picker map with dynamic radius overlays.
-- Dynamic theme switching with light and dark mode map tile layers.
-- Client-side ARIMA forecasting model for magnitude prediction.
-- Time-series magnitude visualization and trend analysis.
-- Magnitude frequency distribution and depth correlation scatter plots.
-- Epicenter correlation matrix calculating statistical relationships.
-- Earthquake frequency breakdown by UTC time of day.
-- Regional magnitude spread and heatmap intensity rendering.
-- Modern responsive layout optimized for mobile and desktop screens.
+- Live global earthquake data powered by the USGS Earthquake API.
+- Interactive location picker with configurable search radius.
+- Dynamic light and dark themes with matching map tile layers.
+- Client-side ARIMA forecasting for earthquake magnitude trends.
+- Time-series visualization of seismic activity.
+- Magnitude distribution and depth correlation analysis.
+- Correlation matrix for earthquake feature relationships.
+- Earthquake frequency analysis by UTC time of day.
+- Regional magnitude comparison and spatial visualization.
+- Responsive claymorphism dashboard optimized for desktop and mobile devices.
+
+---
 
 ## Preview
 
-![Homepage](./frontend/src/assets/homepage.png)
+![Homepage](./frontend/src/assets/quakesense1.png)
 
-![Dashboard Overview](./frontend/src/assets/dashboard1.png)
+![Dashboard Overview](./frontend/src/assets/quakesense2.png)
 
-![Dashboard Analytics](./frontend/src/assets/dashboard2.png)
+![Dashboard Analytics](./frontend/src/assets/quakesense3.png)
+
+---
 
 ## Project Highlights
 
-- Client-only architecture requiring no backend server infrastructure
-- Interactive Leaflet mapping with locked coordinate boundaries
-- Comprehensive statistical analysis and ARIMA predictive modeling
-- Flat modern interface supporting dynamic light and dark themes
-- Fully responsive grid design for desktop and mobile viewports
+- Fully client-side architecture with no backend required.
+- Interactive Leaflet maps with coordinate-based search and radius filtering.
+- Statistical analysis and client-side ARIMA predictive modeling.
+- Custom Terra Monitor and Molten Core design system with a claymorphism interface.
+- Responsive dashboard layout designed for desktop and mobile experiences.
+
+---
 
 ## Contributing
 
-Contributions, feature requests, and bug reports are welcome.
-If you would like to contribute:
+Contributions, feature requests, and bug reports are always welcome.
+
+If you'd like to contribute:
 
 1. Fork the repository.
-2. Create a feature branch.
+2. Create a new feature branch.
 3. Commit your changes.
 4. Open a Pull Request.
 
-Please open an issue first if you would like to discuss a significant feature or change.
+Please open an issue first if you'd like to discuss a significant feature or proposed change.
