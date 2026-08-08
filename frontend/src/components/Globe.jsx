@@ -188,14 +188,3 @@ export default function Globe({ earthquakes }) {
   )
 }
 
-/*
-TEXTURES (place under public/textures/earth/) — all three provided in this response:
-  map.jpg     — your Blue-Marble-style diffuse, used as-is
-  clouds.png  — converted from your grayscale clouds.jpg: RGB=white, alpha=luminance,
-                so it's now a real transparent PNG instead of a black-background jpg
-  plates.png  — converted from your filled-region plates.png via edge detection:
-                thin amber (#e0a531) lines on a transparent background, instead of
-                solid pastel plate fills
-No bump or roughness maps are used since none were available — the base sphere is
-diffuse-only, lit by the hemisphere + two directional lights.
-*/
