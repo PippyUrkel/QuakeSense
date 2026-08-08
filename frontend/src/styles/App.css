@@ -5,12 +5,15 @@
   align-items: center;
   padding: 0 24px;
   height: 64px;
-  background-color: var(--bg-card);
-  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent), var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 8px 30px var(--glass-shadow);
   position: sticky;
   top: 0;
   z-index: 1100;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .navbar-logo {
@@ -46,12 +49,13 @@
   font-weight: 500;
   padding: 8px 16px;
   border-radius: var(--radius-sm);
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s ease;
 }
 
 .navbar-links a:hover {
-  background-color: var(--accent-light);
-  color: var(--accent);
+  background: var(--glass-bg-hover);
+  color: var(--text-primary);
+  transform: translateY(-1px);
 }
 
 /* ===== Home Page Layout ===== */
@@ -59,22 +63,27 @@
   display: grid;
   grid-template-columns: 380px 1fr;
   gap: 24px;
-  padding: 24px;
+  padding: 28px 24px 40px;
   max-width: 1600px;
   width: 100%;
   margin: 0 auto;
+  position: relative;
+  z-index: 1;
 }
 
 /* ===== Form Panel ===== */
 .form-section {
-  background-color: var(--bg-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft);
   padding: 24px;
   height: fit-content;
-  /* position: sticky; */
+  position: sticky;
   top: 88px;
+  overflow: hidden;
 }
 
 .form-section .MuiTextField-root {
@@ -85,12 +94,14 @@
 .map-section {
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-medium);
   min-height: 500px;
   height: calc(100vh - 112px);
   max-height: 700px;
-  background-color: var(--bg-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent), var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
 .map-section .leaflet-container {
@@ -101,10 +112,12 @@
 /* ===== Results Table Section ===== */
 .output-section {
   grid-column: 1 / -1;
-  background-color: var(--bg-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft);
   padding: 24px;
   max-height: 520px;
   overflow: auto;
@@ -123,11 +136,19 @@
 
 .coord-chip {
   flex: 1;
-  background-color: var(--bg-input);
-  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
   text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.coord-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-medium);
+  background: var(--glass-bg-hover);
 }
 
 .coord-chip .label {
@@ -149,51 +170,56 @@
 
 /* ===== Buttons ===== */
 button.MuiButton-containedPrimary {
-  background-color: var(--accent) !important;
-  color: #fff !important;
+  background: linear-gradient(135deg, var(--rust), var(--magma)) !important;
+  color: #fff7ef !important;
   font-weight: 600;
   font-size: 0.875rem;
   border-radius: var(--radius-sm) !important;
   padding: 10px 24px;
   text-transform: none !important;
-  box-shadow: none !important;
-  transition: background-color 0.2s;
+  box-shadow: var(--shadow-soft) !important;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 button.MuiButton-containedPrimary:hover {
-  background-color: var(--accent-hover) !important;
+  background: linear-gradient(135deg, var(--magma), var(--lava)) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-medium) !important;
 }
 
 button.MuiButton-containedSecondary {
-  background-color: var(--bg-input) !important;
+  background: var(--glass-bg) !important;
   color: var(--text-primary) !important;
   font-weight: 600;
   font-size: 0.875rem;
   border-radius: var(--radius-sm) !important;
   padding: 10px 24px;
   text-transform: none !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: none !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--shadow-soft) !important;
+  backdrop-filter: blur(var(--glass-blur));
 }
 button.MuiButton-containedSecondary:hover {
-  background-color: var(--border) !important;
+  background: var(--glass-bg-hover) !important;
 }
 
 button.MuiButton-root.search-btn,
 button.search-btn {
-  background-color: #FFC92C !important;
-  color: #000000 !important;
+  background: linear-gradient(135deg, var(--ochre), var(--amber)) !important;
+  color: #23160f !important;
   font-weight: 700 !important;
   font-size: 0.875rem;
   border-radius: var(--radius-sm) !important;
   padding: 10px 24px;
   text-transform: none !important;
-  box-shadow: none !important;
-  transition: background-color 0.2s;
+  box-shadow: var(--shadow-soft) !important;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 button.MuiButton-root.search-btn:hover,
 button.search-btn:hover {
-  background-color: #e5b425 !important;
-  color: #000000 !important;
+  background: linear-gradient(135deg, var(--amber), var(--magma)) !important;
+  color: #23160f !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-medium) !important;
 }
 
 /* ===== Responsive ===== */

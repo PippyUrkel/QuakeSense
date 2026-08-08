@@ -1,1 +1,73 @@
-/* Summary styles are now in dashboard.css via .summary-box, .summary-title, .param-row */
+.summary-box {
+	padding: 0;
+}
+
+.summary-title {
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: var(--amber);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	margin-bottom: 16px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--divider);
+	font-family: 'Space Grotesk', 'Manrope', sans-serif;
+}
+
+.param-row {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 160px) 1fr;
+	gap: 12px;
+	align-items: center;
+	padding: 12px 14px 12px 18px;
+	margin-bottom: 10px;
+	border: 1px solid var(--glass-border);
+	border-radius: var(--radius-sm);
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
+	box-shadow: var(--shadow-sm);
+	overflow: hidden;
+	transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.param-row::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 4px;
+	background: linear-gradient(180deg, var(--amber), var(--magma));
+	opacity: 0.95;
+}
+
+.param-row:hover {
+	transform: translateY(-1px);
+	box-shadow: var(--shadow-medium);
+	background: var(--glass-bg-hover);
+}
+
+.param-row strong {
+	font-weight: 700;
+	color: var(--text-primary);
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.param-row span {
+	color: var(--text-secondary);
+	font-size: 0.92rem;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+@media (max-width: 600px) {
+	.param-row {
+		grid-template-columns: 1fr;
+	}
+
+	.param-row span {
+		text-align: left;
+	}
+}

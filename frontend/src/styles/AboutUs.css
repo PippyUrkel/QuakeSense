@@ -2,16 +2,19 @@
   max-width: 800px;
   margin: 40px auto;
   padding: 40px;
-  background-color: var(--bg-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft);
 }
 
 .about-container .MuiTypography-h4 {
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 16px;
+  font-family: 'Space Grotesk', 'Manrope', sans-serif;
 }
 
 .about-container .MuiTypography-h5 {
@@ -24,6 +27,15 @@
 .about-container .MuiTypography-body1 {
   color: var(--text-secondary);
   line-height: 1.8;
+}
+
+.about-container .MuiTypography-h5 {
+  color: var(--amber);
+}
+
+.about-container strong {
+  color: var(--text-primary);
+  font-weight: 700;
 }
 
 .footer {

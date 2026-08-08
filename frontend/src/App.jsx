@@ -114,10 +114,11 @@ function App() {
   }
 
   const getMagnitudeColor = (mag) => {
-    if (mag >= 7) return '#d32f2f'
-    if (mag >= 5) return '#f57c00'
-    if (mag >= 3) return '#fbc02d'
-    return '#388e3c'
+    if (mag >= 7) return '#7f1d14'
+    if (mag >= 6) return '#c44921'
+    if (mag >= 4) return '#e0a531'
+    if (mag >= 2) return '#b47556'
+    return '#7b8b92'
   }
 
   return (
@@ -227,8 +228,8 @@ function App() {
                           center={[latitude, longitude]}
                           radius={maxradiuskm * 1000}
                           pathOptions={{
-                            color: theme === 'dark' ? '#64b5f6' : '#1976d2',
-                            fillColor: theme === 'dark' ? '#64b5f6' : '#1976d2',
+                            color: theme === 'dark' ? '#f1bc4f' : '#c8891a',
+                            fillColor: theme === 'dark' ? '#f0622d' : '#e0a531',
                             fillOpacity: 0.15,
                             weight: 2
                           }}
@@ -280,10 +281,11 @@ function App() {
                                     size="small"
                                     sx={{
                                       backgroundColor: getMagnitudeColor(eq.properties.mag),
-                                      color: '#fff',
+                                      color: '#fff7ef',
                                       fontWeight: 700,
                                       fontSize: '0.75rem',
                                       height: '24px',
+                                      boxShadow: '0 8px 18px rgba(0, 0, 0, 0.18)',
                                     }}
                                   />
                                 </TableCell>

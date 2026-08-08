@@ -18,11 +18,50 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarEleme
 
 /* ===== Chart Theme Helper ===== */
 const chartColors = {
-  blue: { border: '#1976d2', bg: 'rgba(25, 118, 210, 0.15)' },
-  red: { border: '#d32f2f', bg: 'rgba(211, 47, 47, 0.15)' },
-  teal: { border: '#00897b', bg: 'rgba(0, 137, 123, 0.15)' },
-  orange: { border: '#f57c00', bg: 'rgba(245, 124, 0, 0.15)' },
-  purple: { border: '#7b1fa2', bg: 'rgba(123, 31, 162, 0.15)' },
+  rust: { border: '#b75a2f', bg: 'rgba(183, 90, 47, 0.22)' },
+  ochre: { border: '#c8891a', bg: 'rgba(200, 137, 26, 0.22)' },
+  amber: { border: '#e0a531', bg: 'rgba(224, 165, 49, 0.22)' },
+  magma: { border: '#c44921', bg: 'rgba(196, 73, 33, 0.22)' },
+  lava: { border: '#ef6a34', bg: 'rgba(239, 106, 52, 0.22)' },
+  clay: { border: '#b47556', bg: 'rgba(180, 117, 86, 0.22)' },
+  slate: { border: '#4f5c63', bg: 'rgba(79, 92, 99, 0.22)' },
+}
+
+const buildChartOptions = (theme) => ({
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      labels: {
+        font: { family: 'Manrope', size: 11 },
+        usePointStyle: true,
+        padding: 16,
+        color: theme === 'dark' ? '#f5e7d8' : '#6c4b39',
+      },
+    },
+  },
+  scales: {
+    x: {
+      grid: { color: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(79,40,15,0.08)' },
+      ticks: { font: { family: 'Manrope', size: 10 }, color: theme === 'dark' ? '#d6b8a1' : '#6c4b39' },
+    },
+    y: {
+      grid: { color: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(79,40,15,0.08)' },
+      ticks: { font: { family: 'Manrope', size: 10 }, color: theme === 'dark' ? '#d6b8a1' : '#6c4b39' },
+    },
+  },
+})
+
+const getCorrelationCellStyle = (value) => {
+  if (typeof value !== 'number') return {}
+
+  const magnitude = Math.min(1, Math.abs(value))
+  const alpha = 0.12 + magnitude * 0.38
+  return {
+    backgroundColor: value >= 0 ? `rgba(224, 165, 49, ${alpha})` : `rgba(196, 73, 33, ${alpha})`,
+    color: magnitude > 0.45 ? '#fff7ef' : 'var(--text-primary)',
+    fontVariantNumeric: 'tabular-nums',
+    boxShadow: `inset 0 0 0 1px rgba(255, 255, 255, ${0.04 + magnitude * 0.1})`,
+  }
 }
 
 /* ===== Theme Observer Hook ===== */
@@ -41,17 +80,6 @@ function useCurrentTheme() {
   return theme
 }
 
-const chartOptions = {
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { labels: { font: { family: 'Inter', size: 11 }, usePointStyle: true, padding: 16, color: '#9e9e9e' } },
-  },
-  scales: {
-    x: { grid: { color: 'rgba(150,150,150,0.1)' }, ticks: { font: { family: 'Inter', size: 10 }, color: '#9e9e9e' } },
-    y: { grid: { color: 'rgba(150,150,150,0.1)' }, ticks: { font: { family: 'Inter', size: 10 }, color: '#9e9e9e' } },
-  },
-}
-
 /* ===== Heatmap Component ===== */
 function Heatmap({ earthquakeData }) {
   const map = useMap()
@@ -64,10 +92,10 @@ function Heatmap({ earthquakeData }) {
       bounds.push([latitude, longitude])
 
       return L.circleMarker([latitude, longitude], {
-        radius: magnitude * 2.5,
-        color: '#d32f2f',
-        fillColor: '#ef5350',
-        fillOpacity: 0.5,
+        radius: Math.max(4, magnitude * 2.4),
+        color: '#ffb29c',
+        fillColor: '#c44921',
+        fillOpacity: 0.42,
         weight: 1,
       }).bindPopup(
         `<strong>Mag:</strong> ${magnitude}<br><strong>Location:</strong> ${eq.properties.place || 'Unknown'}`
@@ -90,6 +118,7 @@ function Heatmap({ earthquakeData }) {
 /* ===== Dashboard Component ===== */
 function Dashboard() {
   const theme = useCurrentTheme()
+  const chartOptions = buildChartOptions(theme)
   const location = useLocation()
   const { earthquakes } = location.state || { earthquakes: [] }
   const [timeSeriesData, setTimeSeriesData] = useState([])
@@ -188,29 +217,29 @@ function Dashboard() {
   /* ===== Chart Data Configs ===== */
   const timeSeriesChartData = {
     labels: timeSeriesData.map((e) => e.date),
-    datasets: [{ label: 'Magnitude', data: timeSeriesData.map((e) => e.magnitude), borderColor: chartColors.blue.border, backgroundColor: chartColors.blue.bg, fill: true, tension: 0.3, pointRadius: 2 }],
+    datasets: [{ label: 'Magnitude', data: timeSeriesData.map((e) => e.magnitude), borderColor: chartColors.rust.border, backgroundColor: chartColors.rust.bg, fill: true, tension: 0.3, pointRadius: 2 }],
   }
 
   const predictionChartData = {
     labels: predictions.map((_, i) => `Month ${i + 1}`),
     datasets: [
-      { label: 'Predicted', data: predictions, borderColor: chartColors.red.border, backgroundColor: chartColors.red.bg, fill: true, tension: 0.3, pointRadius: 3 },
-      { label: 'Std. Error', data: confidenceIntervals, borderColor: chartColors.teal.border, backgroundColor: chartColors.teal.bg, fill: true, tension: 0.3, pointRadius: 2 },
+      { label: 'Predicted', data: predictions, borderColor: chartColors.magma.border, backgroundColor: chartColors.magma.bg, fill: true, tension: 0.3, pointRadius: 3 },
+      { label: 'Std. Error', data: confidenceIntervals, borderColor: chartColors.ochre.border, backgroundColor: chartColors.ochre.bg, fill: true, tension: 0.3, pointRadius: 2 },
     ],
   }
 
   const magDistData = {
     labels: Object.keys(magnitudeDistribution),
-    datasets: [{ label: 'Count', data: Object.values(magnitudeDistribution), backgroundColor: [chartColors.teal.bg, chartColors.blue.bg, chartColors.orange.bg, chartColors.red.bg, chartColors.purple.bg], borderColor: [chartColors.teal.border, chartColors.blue.border, chartColors.orange.border, chartColors.red.border, chartColors.purple.border], borderWidth: 1, borderRadius: 4 }],
+    datasets: [{ label: 'Count', data: Object.values(magnitudeDistribution), backgroundColor: [chartColors.slate.bg, chartColors.clay.bg, chartColors.ochre.bg, chartColors.magma.bg, chartColors.lava.bg], borderColor: [chartColors.slate.border, chartColors.clay.border, chartColors.ochre.border, chartColors.magma.border, chartColors.lava.border], borderWidth: 1, borderRadius: 8 }],
   }
 
   const scatterPlotData = {
-    datasets: [{ label: 'Mag vs Depth', data: scatterData, backgroundColor: chartColors.orange.bg, borderColor: chartColors.orange.border, pointRadius: 4 }],
+    datasets: [{ label: 'Mag vs Depth', data: scatterData, backgroundColor: chartColors.lava.bg, borderColor: chartColors.lava.border, pointRadius: 4 }],
   }
 
   const todChartData = {
     labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
-    datasets: [{ label: 'Count', data: timeOfDayData, backgroundColor: chartColors.blue.bg, borderColor: chartColors.blue.border, borderWidth: 1, borderRadius: 4 }],
+    datasets: [{ label: 'Count', data: timeOfDayData, backgroundColor: chartColors.amber.bg, borderColor: chartColors.amber.border, borderWidth: 1, borderRadius: 8 }],
   }
 
   const boxPlotChartData = {
@@ -218,10 +247,10 @@ function Dashboard() {
     datasets: Object.keys(boxPlotData).map((region, i) => ({
       label: region,
       data: boxPlotData[region],
-      backgroundColor: i === 0 ? chartColors.blue.bg : chartColors.orange.bg,
-      borderColor: i === 0 ? chartColors.blue.border : chartColors.orange.border,
+      backgroundColor: i === 0 ? chartColors.rust.bg : chartColors.ochre.bg,
+      borderColor: i === 0 ? chartColors.rust.border : chartColors.ochre.border,
       borderWidth: 1,
-      borderRadius: 4,
+      borderRadius: 8,
     })),
   }
 
@@ -288,7 +317,11 @@ function Dashboard() {
                   {correlationMatrix.slice(1).map((row, ri) => (
                     <tr key={ri}>
                       {row.map((val, ci) => (
-                        <td key={ci} style={typeof val === 'number' && ci > 0 ? { fontVariantNumeric: 'tabular-nums' } : { fontWeight: 600 }}>
+                        <td
+                          key={ci}
+                          className={typeof val === 'number' ? `matrix-cell-number ${val >= 0 ? 'matrix-cell-positive' : 'matrix-cell-negative'}` : 'matrix-cell-label'}
+                          style={typeof val === 'number' && ci > 0 ? getCorrelationCellStyle(val) : { fontWeight: 600 }}
+                        >
                           {typeof val === 'number' ? val.toFixed(2) : val}
                         </td>
                       ))}
