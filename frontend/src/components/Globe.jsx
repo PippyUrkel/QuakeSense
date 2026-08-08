@@ -24,12 +24,20 @@ const getMagnitudeColor = (mag) => {
   return '#7b8b92'
 }
 
-
+/* Textured Earth using only the three assets we actually have:
+     /textures/earth/map.jpg     — satellite diffuse (color)
+     /textures/earth/clouds.png  — true-alpha cloud layer (converted from a
+                                    grayscale jpg — alpha channel IS the cloud mask)
+     /textures/earth/plates.png  — thin amber tectonic boundary lines (converted
+                                    from a filled choropleth plate map via edge detection)
+   No bump or roughness maps — those textures weren't available, so the base
+   sphere relies on the diffuse map's own shading plus lighting for depth. */
 function TexturedEarth() {
+  const base = import.meta.env.BASE_URL // '/QuakeSense/' in production, '/' in dev
   const [diffuse, clouds, plates] = useLoader(THREE.TextureLoader, [
-    '/textures/earth/map.jpg',
-    '/textures/earth/clouds.png',
-    '/textures/earth/plates.png',
+    `${base}textures/earth/map.jpg`,
+    `${base}textures/earth/clouds.png`,
+    `${base}textures/earth/plates.png`,
   ])
 
   const cloudsRef = useRef()
@@ -180,3 +188,14 @@ export default function Globe({ earthquakes }) {
   )
 }
 
+/*
+TEXTURES (place under public/textures/earth/) — all three provided in this response:
+  map.jpg     — your Blue-Marble-style diffuse, used as-is
+  clouds.png  — converted from your grayscale clouds.jpg: RGB=white, alpha=luminance,
+                so it's now a real transparent PNG instead of a black-background jpg
+  plates.png  — converted from your filled-region plates.png via edge detection:
+                thin amber (#e0a531) lines on a transparent background, instead of
+                solid pastel plate fills
+No bump or roughness maps are used since none were available — the base sphere is
+diffuse-only, lit by the hemisphere + two directional lights.
+*/
