@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Line, Bar, Scatter } from 'react-chartjs-2'
-import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend } from 'chart.js'
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler } from 'chart.js'
 import { MapContainer, TileLayer, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -12,19 +12,42 @@ import 'leaflet.heat'
 import '../styles/dashboard.css'
 import Arima from 'arima'
 import Summary from '../components/Summary.jsx'
+import Globe from '../components/Globe.jsx'
 import { CircularProgress } from '@mui/material'
+import {
+  IconTimeSeries,
+  IconGlobe,
+  IconForecast,
+  IconDistribution,
+  IconScatter,
+  IconGrid,
+  IconRegion,
+  IconMap,
+  IconClock,
+  IconTectonicPlates,
+} from '../components/icons.jsx'
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend)
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler)
+
+/* Same scale as App.jsx's getMagnitudeColor — kept identical so the map,
+   the scatter plot, and the globe all read the same severity language. */
+const getMagnitudeColor = (mag) => {
+  if (mag >= 7) return '#7f1d14'
+  if (mag >= 6) return '#c44921'
+  if (mag >= 4) return '#e0a531'
+  if (mag >= 2) return '#b47556'
+  return '#7b8b92'
+}
 
 /* ===== Chart Theme Helper ===== */
 const chartColors = {
-  rust: { border: '#b75a2f', bg: 'rgba(183, 90, 47, 0.22)' },
-  ochre: { border: '#c8891a', bg: 'rgba(200, 137, 26, 0.22)' },
-  amber: { border: '#e0a531', bg: 'rgba(224, 165, 49, 0.22)' },
-  magma: { border: '#c44921', bg: 'rgba(196, 73, 33, 0.22)' },
-  lava: { border: '#ef6a34', bg: 'rgba(239, 106, 52, 0.22)' },
-  clay: { border: '#b47556', bg: 'rgba(180, 117, 86, 0.22)' },
-  slate: { border: '#4f5c63', bg: 'rgba(79, 92, 99, 0.22)' },
+  rust: { border: '#8f4322', bg: '#b75a2f' },
+  ochre: { border: '#9c6a12', bg: '#c8891a' },
+  amber: { border: '#b17e1e', bg: '#e0a531' },
+  magma: { border: '#96351a', bg: '#c44921' },
+  lava: { border: '#c05027', bg: '#ef6a34' },
+  clay: { border: '#8c5b42', bg: '#b47556' },
+  slate: { border: '#384247', bg: '#4f5c63' },
 }
 
 const buildChartOptions = (theme) => ({
@@ -32,7 +55,7 @@ const buildChartOptions = (theme) => ({
   plugins: {
     legend: {
       labels: {
-        font: { family: 'Manrope', size: 11 },
+        font: { family: 'Poppins', size: 11, weight: '600' },
         usePointStyle: true,
         padding: 16,
         color: theme === 'dark' ? '#f5e7d8' : '#6c4b39',
@@ -41,27 +64,24 @@ const buildChartOptions = (theme) => ({
   },
   scales: {
     x: {
-      grid: { color: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(79,40,15,0.08)' },
-      ticks: { font: { family: 'Manrope', size: 10 }, color: theme === 'dark' ? '#d6b8a1' : '#6c4b39' },
+      grid: { color: theme === 'dark' ? '#3a2f28' : '#e8dccb' },
+      ticks: { font: { family: 'Space Mono', size: 10 }, color: theme === 'dark' ? '#d6b8a1' : '#6c4b39' },
     },
     y: {
-      grid: { color: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(79,40,15,0.08)' },
-      ticks: { font: { family: 'Manrope', size: 10 }, color: theme === 'dark' ? '#d6b8a1' : '#6c4b39' },
+      grid: { color: theme === 'dark' ? '#3a2f28' : '#e8dccb' },
+      ticks: { font: { family: 'Space Mono', size: 10 }, color: theme === 'dark' ? '#d6b8a1' : '#6c4b39' },
     },
   },
 })
 
-const getCorrelationCellStyle = (value) => {
-  if (typeof value !== 'number') return {}
-
-  const magnitude = Math.min(1, Math.abs(value))
-  const alpha = 0.12 + magnitude * 0.38
-  return {
-    backgroundColor: value >= 0 ? `rgba(224, 165, 49, ${alpha})` : `rgba(196, 73, 33, ${alpha})`,
-    color: magnitude > 0.45 ? '#fff7ef' : 'var(--text-primary)',
-    fontVariantNumeric: 'tabular-nums',
-    boxShadow: `inset 0 0 0 1px rgba(255, 255, 255, ${0.04 + magnitude * 0.1})`,
-  }
+const getCorrelationBand = (value) => {
+  if (typeof value !== 'number') return null
+  const magnitude = Math.abs(value)
+  const strong = magnitude > 0.5
+  const positive = value >= 0
+  if (strong && positive) return 'strong-positive'
+  if (strong && !positive) return 'strong-negative'
+  return positive ? 'weak-positive' : 'weak-negative'
 }
 
 /* ===== Theme Observer Hook ===== */
@@ -80,6 +100,34 @@ function useCurrentTheme() {
   return theme
 }
 
+/* Terracotta teardrop marker (built as an L.divIcon) instead of a generic
+   circleMarker — gives the map its own visual identity in line with the
+   rest of the app's severity language. */
+function buildDotIcon(magnitude) {
+  const color = getMagnitudeColor(magnitude)
+  const size = Math.max(8, Math.min(magnitude, 8) * 2.8)
+
+  return L.divIcon({
+    className: 'quake-dot',
+    html: `
+      <span
+        style="
+          width:${size}px;
+          height:${size}px;
+          background:${color};
+          border:2px solid rgba(20,18,16,.65);
+          border-radius:50%;
+          display:block;
+          box-shadow:0 0 0 2px rgba(255,255,255,.08);
+        "
+      ></span>
+    `,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2],
+  })
+}
+
 /* ===== Heatmap Component ===== */
 function Heatmap({ earthquakeData }) {
   const map = useMap()
@@ -91,13 +139,7 @@ function Heatmap({ earthquakeData }) {
       const magnitude = eq.properties.mag
       bounds.push([latitude, longitude])
 
-      return L.circleMarker([latitude, longitude], {
-        radius: Math.max(4, magnitude * 2.4),
-        color: '#ffb29c',
-        fillColor: '#c44921',
-        fillOpacity: 0.42,
-        weight: 1,
-      }).bindPopup(
+      return L.marker([latitude, longitude], { icon: buildDotIcon(magnitude) }).bindPopup(
         `<strong>Mag:</strong> ${magnitude}<br><strong>Location:</strong> ${eq.properties.place || 'Unknown'}`
       )
     })
@@ -126,7 +168,7 @@ function Dashboard() {
   const [confidenceIntervals, setConfidenceIntervals] = useState([])
   const [loading, setLoading] = useState(true)
   const [magnitudeDistribution, setMagnitudeDistribution] = useState({})
-  const [scatterData, setScatterData] = useState({})
+  const [scatterData, setScatterData] = useState([])
   const [correlationMatrix, setCorrelationMatrix] = useState([])
   const [timeOfDayData, setTimeOfDayData] = useState({})
   const [boxPlotData, setBoxPlotData] = useState({})
@@ -136,17 +178,29 @@ function Dashboard() {
     const runPredictions = () => {
       try {
         const magnitudes = earthquakes.map((eq) => eq.properties.mag)
-        const arima = new Arima({ p: 2, d: 1, q: 2, verbose: false }).train(magnitudes)
-        const [predictedData, ci] = arima.predict(12)
         const timeSeries = earthquakes.map((eq) => ({
           date: new Date(eq.properties.time).toISOString().split('T')[0],
           magnitude: eq.properties.mag,
         }))
         setTimeSeriesData(timeSeries)
+
+        // ARIMA(2,1,2) needs at least 11 points to fit reliably — with
+        // fewer than that, skip the forecast instead of letting the
+        // library throw on every run.
+        if (magnitudes.length < 12) {
+          setPredictions([])
+          setConfidenceIntervals([])
+          return
+        }
+
+        const arima = new Arima({ p: 2, d: 1, q: 2, verbose: false }).train(magnitudes)
+        const [predictedData, ci] = arima.predict(12)
         setPredictions(predictedData)
         setConfidenceIntervals(ci)
       } catch (error) {
         console.error('ARIMA prediction error:', error.message)
+        setPredictions([])
+        setConfidenceIntervals([])
       } finally {
         setLoading(false)
       }
@@ -217,29 +271,36 @@ function Dashboard() {
   /* ===== Chart Data Configs ===== */
   const timeSeriesChartData = {
     labels: timeSeriesData.map((e) => e.date),
-    datasets: [{ label: 'Magnitude', data: timeSeriesData.map((e) => e.magnitude), borderColor: chartColors.rust.border, backgroundColor: chartColors.rust.bg, fill: true, tension: 0.3, pointRadius: 2 }],
+    datasets: [{ label: 'Magnitude', data: timeSeriesData.map((e) => e.magnitude), borderColor: chartColors.rust.border, backgroundColor: chartColors.rust.bg, fill: true, tension: 0.3, pointRadius: 2, pointBackgroundColor: chartColors.rust.border }],
   }
 
   const predictionChartData = {
     labels: predictions.map((_, i) => `Month ${i + 1}`),
     datasets: [
-      { label: 'Predicted', data: predictions, borderColor: chartColors.magma.border, backgroundColor: chartColors.magma.bg, fill: true, tension: 0.3, pointRadius: 3 },
-      { label: 'Std. Error', data: confidenceIntervals, borderColor: chartColors.ochre.border, backgroundColor: chartColors.ochre.bg, fill: true, tension: 0.3, pointRadius: 2 },
+      { label: 'Predicted', data: predictions, borderColor: chartColors.magma.border, backgroundColor: chartColors.magma.bg, fill: true, tension: 0.3, pointRadius: 3, pointBackgroundColor: chartColors.magma.border },
+      { label: 'Std. Error', data: confidenceIntervals, borderColor: chartColors.ochre.border, backgroundColor: chartColors.ochre.bg, fill: true, tension: 0.3, pointRadius: 2, pointBackgroundColor: chartColors.ochre.border },
     ],
   }
 
   const magDistData = {
     labels: Object.keys(magnitudeDistribution),
-    datasets: [{ label: 'Count', data: Object.values(magnitudeDistribution), backgroundColor: [chartColors.slate.bg, chartColors.clay.bg, chartColors.ochre.bg, chartColors.magma.bg, chartColors.lava.bg], borderColor: [chartColors.slate.border, chartColors.clay.border, chartColors.ochre.border, chartColors.magma.border, chartColors.lava.border], borderWidth: 1, borderRadius: 8 }],
+    datasets: [{ label: 'Count', data: Object.values(magnitudeDistribution), backgroundColor: [chartColors.slate.bg, chartColors.clay.bg, chartColors.ochre.bg, chartColors.magma.bg, chartColors.lava.bg], borderColor: [chartColors.slate.border, chartColors.clay.border, chartColors.ochre.border, chartColors.magma.border, chartColors.lava.border], borderWidth: 2, borderRadius: 8 }],
   }
 
   const scatterPlotData = {
-    datasets: [{ label: 'Mag vs Depth', data: scatterData, backgroundColor: chartColors.lava.bg, borderColor: chartColors.lava.border, pointRadius: 4 }],
+    datasets: [{
+      label: 'Mag vs Depth',
+      data: scatterData,
+      backgroundColor: scatterData.map((d) => getMagnitudeColor(d.x)),
+      borderColor: chartColors.slate.border,
+      borderWidth: 1.5,
+      pointRadius: 5,
+    }],
   }
 
   const todChartData = {
     labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
-    datasets: [{ label: 'Count', data: timeOfDayData, backgroundColor: chartColors.amber.bg, borderColor: chartColors.amber.border, borderWidth: 1, borderRadius: 8 }],
+    datasets: [{ label: 'Count', data: timeOfDayData, backgroundColor: chartColors.amber.bg, borderColor: chartColors.amber.border, borderWidth: 2, borderRadius: 8 }],
   }
 
   const boxPlotChartData = {
@@ -249,10 +310,25 @@ function Dashboard() {
       data: boxPlotData[region],
       backgroundColor: i === 0 ? chartColors.rust.bg : chartColors.ochre.bg,
       borderColor: i === 0 ? chartColors.rust.border : chartColors.ochre.border,
-      borderWidth: 1,
+      borderWidth: 2,
       borderRadius: 8,
     })),
   }
+
+  /* Small reusable header: icon + title + one-line description, sitting
+     above a contour-style divider instead of a plain rule. */
+  const CardHeader = ({ icon: Icon, title, desc }) => (
+    <div className="dashboard-item-header">
+      <div className="dashboard-item-heading">
+        <Icon className="dashboard-item-icon" />
+        <div>
+          <span className="dashboard-item-name">{title}</span>
+          <span className="dashboard-item-desc">{desc}</span>
+        </div>
+      </div>
+      <div className="dashboard-item-divider" />
+    </div>
+  )
 
   return (
     <div className="dashboard-container">
@@ -264,114 +340,128 @@ function Dashboard() {
         </div>
       ) : (
         <div className="dashboard-flex">
-          {/* 1 - Time Series */}
-          <div className="dashboard-item">
-            <h2 className="dashboard-item-title">Time Series</h2>
+          {/* Time Series */}
+          <div className="dashboard-item dashboard-item--timeseries">
+            <CardHeader icon={IconTimeSeries} title="Time Series" desc="Magnitude over time" />
             <div className="dashboard-item-content">
               <Line data={timeSeriesChartData} options={chartOptions} />
             </div>
           </div>
 
-          {/* 2 - Summary */}
-          <div className="dashboard-item">
-            <Summary />
-          </div>
-
-          {/* 3 - ARIMA Predictions */}
-          <div className="dashboard-item">
-            <h2 className="dashboard-item-title">ARIMA Predictions</h2>
-            <div className="dashboard-item-content">
-              <Line data={predictionChartData} options={chartOptions} />
+          {/* Globe */}
+          <div className="dashboard-item dashboard-item--globe">
+            <CardHeader icon={IconGlobe} title="Live Globe" desc="Real-time epicenters" />
+            <div className="dashboard-item-content globe-stage">
+              <Globe earthquakes={earthquakes} />
             </div>
           </div>
 
-          {/* 4 - Magnitude Distribution */}
-          <div className="dashboard-item">
-            <h2 className="dashboard-item-title">Magnitude Distribution</h2>
+          {/* Summary */}
+          <div className="dashboard-item dashboard-item--summary">
+            <Summary />
+          </div>
+
+          {/* ARIMA Predictions */}
+          <div className="dashboard-item dashboard-item--arima">
+            <CardHeader icon={IconForecast} title="ARIMA Predictions" desc="12-month forecast" />
+            <div className="dashboard-item-content">
+              {predictions.length > 0 ? (
+                <Line data={predictionChartData} options={chartOptions} />
+              ) : (
+                <div className="chart-empty-state">
+                  <IconTectonicPlates className="chart-empty-icon" />
+                  <span>Need at least 12 events for a forecast</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Magnitude Distribution */}
+          <div className="dashboard-item dashboard-item--magdist">
+            <CardHeader icon={IconDistribution} title="Magnitude Distribution" desc="Event counts by band" />
             <div className="dashboard-item-content">
               <Bar data={magDistData} options={chartOptions} />
             </div>
           </div>
 
-          {/* 5 - Magnitude vs Depth */}
-          <div className="dashboard-item">
-            <h2 className="dashboard-item-title">Magnitude vs Depth</h2>
+          {/* Magnitude vs Depth */}
+          <div className="dashboard-item dashboard-item--magdepth">
+            <CardHeader icon={IconScatter} title="Magnitude vs Depth" desc="Depth correlation" />
             <div className="dashboard-item-content">
               <Scatter data={scatterPlotData} options={chartOptions} />
             </div>
           </div>
 
-          {/* 6 - Correlation Matrix */}
-          <div className="dashboard-item">
-            <h2 className="dashboard-item-title">Correlation Matrix</h2>
-            <div className="dashboard-item-content">
-              <table className="correlation-matrix">
-                <thead>
-                  <tr>
-                    {correlationMatrix[0]?.map((header, i) => (
-                      <th key={i}>{header}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {correlationMatrix.slice(1).map((row, ri) => (
-                    <tr key={ri}>
-                      {row.map((val, ci) => (
-                        <td
-                          key={ci}
-                          className={typeof val === 'number' ? `matrix-cell-number ${val >= 0 ? 'matrix-cell-positive' : 'matrix-cell-negative'}` : 'matrix-cell-label'}
-                          style={typeof val === 'number' && ci > 0 ? getCorrelationCellStyle(val) : { fontWeight: 600 }}
-                        >
-                          {typeof val === 'number' ? val.toFixed(2) : val}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* 7 - Earthquake Map */}
-          <div className="dashboard-item">
-            <h2 className="dashboard-item-title">Earthquake Map</h2>
-            <div className="dashboard-item-content">
-              <MapContainer
-                center={[37.7749, -122.4194]}
-                zoom={3}
-                minZoom={2}
-                maxBounds={[[-85, -180], [85, 180]]}
-                maxBoundsViscosity={1.0}
-                worldCopyJump={false}
-                style={{ height: '320px', width: '100%' }}
-              >
-                <TileLayer
-                  key={theme}
-                  url={
-                    theme === 'dark'
-                      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-                  }
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                />
-                <Heatmap earthquakeData={earthquakes} />
-              </MapContainer>
-            </div>
-          </div>
-
-          {/* 8 - Frequency by Time of Day */}
-          <div className="dashboard-item">
-            <h2 className="dashboard-item-title">Frequency by Time of Day</h2>
-            <div className="dashboard-item-content">
-              <Bar data={todChartData} options={chartOptions} />
-            </div>
-          </div>
-
-          {/* 9 - Magnitude by Region */}
-          <div className="dashboard-item">
-            <h2 className="dashboard-item-title">Magnitude by Region</h2>
+          {/* Magnitude by Region */}
+          <div className="dashboard-item dashboard-item--magregion">
+            <CardHeader icon={IconRegion} title="Magnitude by Region" desc="Northern vs Southern" />
             <div className="dashboard-item-content">
               <Bar data={boxPlotChartData} options={chartOptions} />
+            </div>
+          </div>
+
+          {/* Correlation Matrix */}
+          <div className="dashboard-item dashboard-item--corr">
+            <CardHeader icon={IconGrid} title="Correlation Matrix" desc="Feature relationships" />
+            <div className="dashboard-item-content correlation-content">
+              <div
+                className="matrix-grid"
+                style={{ gridTemplateColumns: `auto repeat(${(correlationMatrix[0]?.length || 5) - 1}, 1fr)` }}
+              >
+                {correlationMatrix[0]?.map((header, i) => (
+                  <div key={`h-${i}`} className={i === 0 ? 'matrix-tile matrix-corner' : 'matrix-tile matrix-header'}>
+                    {header}
+                  </div>
+                ))}
+                {correlationMatrix.slice(1).map((row, ri) =>
+                  row.map((val, ci) => (
+                    <div
+                      key={`${ri}-${ci}`}
+                      className={typeof val === 'number' ? 'matrix-tile matrix-value' : 'matrix-tile matrix-label'}
+                      data-value-band={ci > 0 ? getCorrelationBand(val) : undefined}
+                    >
+                      {typeof val === 'number' ? val.toFixed(2) : val}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Earthquake Map */}
+          <div className="dashboard-item dashboard-item--map">
+            <CardHeader icon={IconMap} title="Earthquake Map" desc="Global epicenters" />
+            <div className="dashboard-item-content map-content">
+              <div className="map-inset">
+                <MapContainer
+                  center={[37.7749, -122.4194]}
+                  zoom={3}
+                  minZoom={2}
+                  maxBounds={[[-85, -180], [85, 180]]}
+                  maxBoundsViscosity={1.0}
+                  worldCopyJump={false}
+                  style={{ height: '100%', width: '100%' }}
+                >
+                  <TileLayer
+                    key={theme}
+                    url={
+                      theme === 'dark'
+                        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+                    }
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                  />
+                  <Heatmap earthquakeData={earthquakes} />
+                </MapContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* Frequency by Time of Day */}
+          <div className="dashboard-item dashboard-item--freq">
+            <CardHeader icon={IconClock} title="Frequency by Time of Day" desc="Hourly activity (UTC)" />
+            <div className="dashboard-item-content">
+              <Bar data={todChartData} options={chartOptions} />
             </div>
           </div>
         </div>

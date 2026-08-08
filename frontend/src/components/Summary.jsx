@@ -1,47 +1,82 @@
-import React, { useState } from "react";
-import { useLocation } from 'react-router-dom';
-import '../styles/Summary.css'; // Import your CSS file for styling
-const Summary = () => {
-    const location = useLocation();
-    const {
-        starttime,
-        endtime,
-        minmagnitude,
-        latitude,
-        longitude,
-        maxradiuskm,
-        orderby,
-        } = location.state || {};
-        
-    return (
-    <div className="summary-box">
-    <h3 className="summary-title">Summary of Selected Parameters</h3>
-    <div className="param-row">
-        <strong>Start Time:</strong>
-        <span>{starttime ? new Date(starttime).toLocaleString() : 'Not selected'}</span>
-    </div>
-    <div className="param-row">
-        <strong>End Time:</strong>
-        <span>{endtime ? new Date(endtime).toLocaleString() : 'Not selected'}</span>
-    </div>
-    <div className="param-row">
-        <strong>Min Magnitude:</strong>
-        <span>{minmagnitude || 'Not specified'}</span>
-    </div>
-    <div className="param-row">
-        <strong>Location (Lat, Long):</strong>
-        <span>{latitude ? `${latitude}, ${longitude}` : 'Not specified'}</span>
-    </div>
-    <div className="param-row">
-        <strong>Max Radius (km):</strong>
-        <span>{maxradiuskm || 'Not specified'}</span>
-    </div>
-    <div className="param-row">
-        <strong>Order By:</strong>
-        <span>{orderby || 'Not selected'}</span>
-    </div>
-    </div>
-);
+import React from "react";
+import { useLocation } from "react-router-dom";
+import "../styles/Summary.css";
+import { IconMap } from "./icons";
+
+const formatDegrees = (value) => {
+  if (value === undefined || value === null || value === "") return "—";
+
+  const num = Number(value);
+  return Number.isNaN(num) ? "—" : `${num.toFixed(2)}°`;
 };
+
+const CardHeader = ({ icon: Icon, title, desc }) => (
+    <div className="dashboard-item-header">
+      <div className="dashboard-item-heading">
+        <Icon className="dashboard-item-icon" />
+        <div>
+          <span className="dashboard-item-name">{title}</span>
+          <span className="dashboard-item-desc">{desc}</span>
+        </div>
+      </div>
+      <div className="dashboard-item-divider" />
+    </div>
+  )
+function Summary() {
+  const { state = {} } = useLocation();
+
+  const {
+    latitude,
+    longitude,
+    maxRadius,
+    minMagnitude,
+    earthquakes = [],
+  } = state;
+
+  return (
+    <div className="summary-box">
+      <div className="summary-title">
+        <CardHeader icon={IconMap} title="Search Parameters" desc="Active earthquake filters"/>
+      </div>
+
+      <div className="summary-grid">
+
+        <div className="summary-tile">
+          <span className="summary-label">Latitude</span>
+          <span className="summary-value">
+            {formatDegrees(latitude)}
+          </span>
+        </div>
+
+        <div className="summary-tile">
+          <span className="summary-label">Longitude</span>
+          <span className="summary-value">
+            {formatDegrees(longitude)}
+          </span>
+        </div>
+
+        <div className="summary-tile">
+          <span className="summary-label">Radius</span>
+          <span className="summary-value">
+            {maxRadius ? `${maxRadius} km` : "—"}
+          </span>
+        </div>
+
+        <div className="summary-tile">
+          <span className="summary-label">Min Mag</span>
+          <span className="summary-value">
+            {minMagnitude ?? "—"}
+          </span>
+        </div>
+
+      </div>
+
+      <div className="summary-footer">
+        <span>Events</span>
+        <strong>{earthquakes.length}</strong>
+      </div>
+    </div>
+  );
+}
 
 export default Summary;

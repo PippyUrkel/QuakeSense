@@ -154,9 +154,7 @@
 .map-section-wrapper {
   border-radius: 28px;
   box-shadow: var(--clay-shadow-outer);
-  min-height: 500px;
-  height: calc(100vh - 112px);
-  max-height: 700px;
+  height: 440px;
   position: relative;
 }
 
