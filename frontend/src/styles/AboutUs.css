@@ -1,13 +1,11 @@
 .about-container {
   max-width: 800px;
-  margin: 40px auto;
-  padding: 40px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-soft);
+  margin: 32px auto 44px;
+  padding: 36px;
+  background: var(--bg-card);
+  background-image: none; /* explicit: flat fill only, no gradient */
+  border-radius: 28px;
+  box-shadow: var(--clay-shadow-outer); /* directional shadow only — see index.css shadow model note, no blurred light/glow component */
 }
 
 .about-container .MuiTypography-h4 {
@@ -15,13 +13,17 @@
   color: var(--text-primary);
   margin-bottom: 16px;
   font-family: 'Space Grotesk', 'Manrope', sans-serif;
+  text-transform: none !important;
+  text-shadow: none;
 }
 
 .about-container .MuiTypography-h5 {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--accent);
   margin-top: 32px;
   margin-bottom: 12px;
+  text-transform: none !important;
+  text-shadow: none;
 }
 
 .about-container .MuiTypography-body1 {
@@ -29,13 +31,22 @@
   line-height: 1.8;
 }
 
-.about-container .MuiTypography-h5 {
-  color: var(--amber);
-}
-
 .about-container strong {
   color: var(--text-primary);
   font-weight: 700;
+}
+
+.about-container .MuiTypography-root {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+.about-container .MuiBox-root {
+  padding: 18px 18px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  background-image: none;
+  box-shadow: var(--clay-shadow-pressed);
 }
 
 .footer {
@@ -47,6 +58,7 @@
 .footer .MuiTypography-root {
   color: var(--text-tertiary);
   font-size: 0.875rem;
+  text-transform: none !important;
 }
 
 @media (max-width: 600px) {

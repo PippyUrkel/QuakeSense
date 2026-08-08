@@ -5,15 +5,13 @@
   align-items: center;
   padding: 0 24px;
   height: 64px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent), var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: 0 8px 30px var(--glass-shadow);
+  background: var(--bg-card);
+  background-image: none;
+  box-shadow: var(--clay-shadow-outer);
   position: sticky;
   top: 0;
   z-index: 1100;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .navbar-logo {
@@ -29,7 +27,8 @@
 }
 
 .navbar-logo h1 {
-  font-size: 1.15rem;
+  font-family: 'Space Grotesk', 'Manrope', sans-serif;
+  font-size: 1.05rem;
   font-weight: 700;
   margin: 0;
   color: var(--text-primary);
@@ -49,13 +48,18 @@
   font-weight: 500;
   padding: 8px 16px;
   border-radius: var(--radius-sm);
-  transition: background-color 0.15s, color 0.15s, transform 0.15s ease;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .navbar-links a:hover {
-  background: var(--glass-bg-hover);
+  background: var(--clay-surface-pressed);
   color: var(--text-primary);
   transform: translateY(-1px);
+}
+
+.navbar-links a:active {
+  box-shadow: var(--clay-shadow-pressed);
+  transform: translateY(0);
 }
 
 /* ===== Home Page Layout ===== */
@@ -63,7 +67,7 @@
   display: grid;
   grid-template-columns: 380px 1fr;
   gap: 24px;
-  padding: 28px 24px 40px;
+  padding: 24px 24px 32px;
   max-width: 1600px;
   width: 100%;
   margin: 0 auto;
@@ -71,56 +75,203 @@
   z-index: 1;
 }
 
-/* ===== Form Panel ===== */
+/* ===== Form Panel =====
+   No overflow rule here, so no shadow-clip issue. The card must read as
+   CLEARLY lighter than the page — if it's still hard to see against the
+   background, the --bg-card / --bg-primary step in index.css needs to be
+   pushed further apart, not the shadow. */
 .form-section {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-soft);
-  padding: 24px;
+  background: var(--bg-card);
+  background-image: none;
+  border-radius: 28px;
+  box-shadow: var(--clay-shadow-outer);
+  padding: 22px;
   height: fit-content;
   position: sticky;
   top: 88px;
-  overflow: hidden;
+}
+
+.form-section .MuiTypography-subtitle2,
+.output-section .MuiTypography-subtitle2 {
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
+  font-weight: 600 !important;
+  color: var(--text-secondary) !important;
+}
+
+.form-section .MuiTypography-caption,
+.output-section .MuiTypography-body2 {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  color: var(--text-muted) !important;
+}
+
+.form-section .MuiTextField-root .MuiInputLabel-root {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+.form-section .MuiOutlinedInput-root,
+.form-section .MuiInputBase-root {
+  border-radius: var(--radius-sm) !important;
+  background: var(--bg-input) !important;
+  background-image: none !important;
+  box-shadow: var(--clay-shadow-pressed) !important;
+}
+
+.form-section .MuiOutlinedInput-root input,
+.form-section .MuiOutlinedInput-root select {
+  color: var(--text-primary) !important;
 }
 
 .form-section .MuiTextField-root {
   width: 100%;
 }
 
-/* ===== Map Panel ===== */
-.map-section {
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-medium);
+.form-section input[type="date"] {
+  width: 100%;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  box-shadow: var(--clay-shadow-pressed);
+  color: var(--text-primary);
+  padding: 10px 12px;
+  font: inherit;
+  color-scheme: dark; /* makes the native date-picker UI itself legible in dark mode */
+}
+:root:not([data-theme='dark']) .form-section input[type="date"] {
+  color-scheme: light;
+}
+.form-section input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.65);
+  cursor: pointer;
+}
+
+/* ===== Map Panel =====
+   Wrapper carries the visible shadow, inner element carries the clip.
+   Requires: <div className="map-section-wrapper"><div className="map-section">
+   ...leaflet...</div></div> */
+.map-section-wrapper {
+  border-radius: 28px;
+  box-shadow: var(--clay-shadow-outer);
   min-height: 500px;
   height: calc(100vh - 112px);
   max-height: 700px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent), var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  position: relative;
+}
+
+.map-section {
+  border-radius: 28px;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  background: var(--bg-card);
+  position: relative;
 }
 
 .map-section .leaflet-container {
+  background: var(--bg-card) !important;
   height: 100% !important;
   width: 100% !important;
 }
 
-/* ===== Results Table Section ===== */
-.output-section {
-  grid-column: 1 / -1;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
+.map-section .leaflet-tile-pane {
+  filter: saturate(0.55) contrast(1.05) brightness(0.9) sepia(0.32) hue-rotate(-6deg);
+}
+
+:root[data-theme='dark'] .map-section .leaflet-tile-pane {
+  /* brightened from 0.5 -> 0.62 so labels/roads stay legible instead of
+     the map reading as almost pure black before a search is run */
+  filter: saturate(0.65) contrast(1.08) brightness(0.62) sepia(0.22) hue-rotate(-10deg);
+}
+
+.map-section .leaflet-control-container,
+.map-section .leaflet-control-attribution {
+  font-size: 0.72rem;
+}
+
+.map-section .leaflet-control-attribution {
+  background: var(--clay-surface) !important;
+  color: var(--text-secondary) !important;
+  border-radius: 999px;
   box-shadow: var(--shadow-soft);
+}
+
+.map-section .leaflet-control-attribution a {
+  color: var(--accent) !important;
+}
+
+/* Leaflet zoom controls — flat clay squares, no default white boxes */
+.leaflet-control-zoom {
+  border: none !important;
+  box-shadow: none !important;
+}
+.leaflet-control-zoom a,
+.map-section .leaflet-control-zoom a,
+.dashboard-item .leaflet-control-zoom a {
+  background: var(--clay-surface) !important;
+  color: var(--text-primary) !important;
+  border: none !important;
+  box-shadow: var(--shadow-soft);
+}
+.leaflet-control-zoom a:hover,
+.map-section .leaflet-control-zoom a:hover,
+.dashboard-item .leaflet-control-zoom a:hover {
+  background: var(--clay-surface-pressed) !important;
+}
+
+/* ===== Marker color fix — CSS-only, no JS/divIcon required =====
+   Leaflet's default marker is a fixed blue PNG (marker-icon.png). You
+   can't change a raster image's actual pixels with CSS, but you CAN shift
+   its hue with a filter, which is a legitimate way to retheme it without
+   touching the map component's JS. The default blue sits around hue 210°;
+   rotating ~170° lands it on this palette's rust/amber range. The shadow
+   PNG is excluded so it stays a neutral dark blob instead of also
+   shifting color. Delete this block if/when the marker is swapped for a
+   real L.divIcon in JS — that will look sharper than a filtered PNG. */
+.leaflet-marker-icon {
+  filter: hue-rotate(170deg) saturate(2.2) brightness(0.85) contrast(1.1);
+}
+.leaflet-marker-shadow {
+  filter: none;
+}
+
+/* If/when you do move to a divIcon keyed to the magnitude scale, this is
+   ready to receive className="magnitude-marker magnitude-marker--{band}"
+   with html: '<span></span>' — swap the JS whenever convenient. */
+.magnitude-marker span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-card);
+  box-shadow: var(--shadow-soft);
+}
+.magnitude-marker--low span { background: var(--mag-low); }
+.magnitude-marker--medium span { background: var(--mag-medium); }
+.magnitude-marker--high span { background: var(--mag-high); }
+.magnitude-marker--extreme span { background: var(--mag-extreme); }
+
+/* ===== Results Table Section =====
+   Same wrapper/clip split as the map. Requires:
+   <div className="output-section-wrapper"><div className="output-section">
+   ...table...</div></div> */
+.output-section-wrapper {
+  grid-column: 1 / -1;
+  border-radius: 28px;
+  box-shadow: var(--clay-shadow-outer);
+  width: 100%;
+}
+
+.output-section {
+  background: var(--bg-card);
+  background-image: none;
+  border-radius: 28px;
   padding: 24px;
   max-height: 520px;
   overflow: auto;
+  position: relative;
+  width: 100%;
 }
 
 .output-section .MuiTable-root {
@@ -136,26 +287,23 @@
 
 .coord-chip {
   flex: 1;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border-radius: 14px;
   padding: 8px 12px;
   text-align: center;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  box-shadow: var(--clay-shadow-pressed);
+  transition: box-shadow 0.15s ease;
 }
 
 .coord-chip:hover {
-  transform: translateY(-2px);
   box-shadow: var(--shadow-medium);
-  background: var(--glass-bg-hover);
 }
 
 .coord-chip .label {
   display: block;
   font-size: 0.7rem;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.05em;
   color: var(--text-tertiary);
   margin-bottom: 2px;
@@ -168,58 +316,118 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ===== Buttons ===== */
+/* ===== Buttons — flat clay, depth from a directional shadow only ===== */
 button.MuiButton-containedPrimary {
-  background: linear-gradient(135deg, var(--rust), var(--magma)) !important;
-  color: #fff7ef !important;
+  background: var(--rust) !important;
+  background-image: none !important;
+  color: var(--bg-card) !important;
   font-weight: 600;
   font-size: 0.875rem;
   border-radius: var(--radius-sm) !important;
   padding: 10px 24px;
   text-transform: none !important;
   box-shadow: var(--shadow-soft) !important;
-  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  border: none !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 button.MuiButton-containedPrimary:hover {
-  background: linear-gradient(135deg, var(--magma), var(--lava)) !important;
   transform: translateY(-1px);
   box-shadow: var(--shadow-medium) !important;
 }
+button.MuiButton-containedPrimary:active {
+  transform: translateY(0);
+  box-shadow: var(--clay-shadow-pressed) !important;
+}
 
-button.MuiButton-containedSecondary {
-  background: var(--glass-bg) !important;
+button.MuiButton-containedSecondary,
+a.MuiButton-containedSecondary {
+  background: var(--clay-surface) !important;
+  background-image: none !important;
   color: var(--text-primary) !important;
   font-weight: 600;
   font-size: 0.875rem;
   border-radius: var(--radius-sm) !important;
   padding: 10px 24px;
   text-transform: none !important;
-  border: 1px solid var(--glass-border) !important;
+  border: none !important;
   box-shadow: var(--shadow-soft) !important;
-  backdrop-filter: blur(var(--glass-blur));
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-button.MuiButton-containedSecondary:hover {
-  background: var(--glass-bg-hover) !important;
+button.MuiButton-containedSecondary:hover,
+a.MuiButton-containedSecondary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-medium) !important;
+}
+button.MuiButton-containedSecondary:active,
+a.MuiButton-containedSecondary:active {
+  transform: translateY(0);
+  box-shadow: var(--clay-shadow-pressed) !important;
 }
 
 button.MuiButton-root.search-btn,
 button.search-btn {
-  background: linear-gradient(135deg, var(--ochre), var(--amber)) !important;
-  color: #23160f !important;
+  background: var(--clay-surface) !important;
+  background-image: none !important;
+  color: var(--rust) !important;
   font-weight: 700 !important;
   font-size: 0.875rem;
   border-radius: var(--radius-sm) !important;
   padding: 10px 24px;
   text-transform: none !important;
-  box-shadow: var(--shadow-soft) !important;
-  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  border: none !important;
+  box-shadow: var(--clay-shadow-outer) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 button.MuiButton-root.search-btn:hover,
 button.search-btn:hover {
-  background: linear-gradient(135deg, var(--amber), var(--magma)) !important;
-  color: #23160f !important;
+  transform: translateY(-1px);
+}
+button.MuiButton-root.search-btn:active,
+button.search-btn:active {
+  color: var(--rust) !important;
+  transform: translateY(0);
+  box-shadow: var(--clay-shadow-pressed) !important;
+}
+
+/* ===== "Open Dashboard" button — still purple after the last round =====
+   That means it's very unlikely to be an unstyled MUI default at this
+   point (the containedSecondary override above already exists and MUI's
+   own default secondary purple is dim, not this saturated). Most likely
+   explanations, in order of probability:
+   1. It's an <a> (a router Link styled as a button), and the previous CSS
+      only had a `button.` selector — added `a.MuiButton-containedSecondary`
+      above and the href-based fallback below to cover this.
+   2. Its color comes from an sx prop or styled-component that lives in a
+      file not included in this batch — CSS in these 5 files structurally
+      cannot reach that.
+   If it's still purple after this, it isn't in these files at all — the
+   fastest fix at that point is to open devtools, click the button, copy
+   its exact class list or component name, and share that (or the JSX
+   file that renders it) so the real selector can be targeted. */
+a[href*="dashboard" i],
+a[href*="/dashboard" i] {
+  background: var(--clay-surface) !important;
+  background-image: none !important;
+  color: var(--rust) !important;
+  font-weight: 700 !important;
+  border: none !important;
+  box-shadow: var(--shadow-soft) !important;
+  border-radius: var(--radius-sm) !important;
+  text-decoration: none !important;
+}
+a[href*="dashboard" i]:hover,
+a[href*="/dashboard" i]:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-medium) !important;
+}
+.open-dashboard-btn,
+button.open-dashboard-btn {
+  background: var(--clay-surface) !important;
+  background-image: none !important;
+  color: var(--rust) !important;
+  font-weight: 700 !important;
+  border: none !important;
+  box-shadow: var(--shadow-soft) !important;
 }
 
 /* ===== Responsive ===== */
@@ -232,7 +440,7 @@ button.search-btn:hover {
   .form-section {
     position: static;
   }
-  .map-section {
+  .map-section-wrapper {
     min-height: 350px;
     height: 50vh;
     max-height: 450px;
@@ -257,7 +465,7 @@ button.search-btn:hover {
   .main-container {
     padding: 12px;
   }
-  .map-section {
+  .map-section-wrapper {
     min-height: 280px;
     height: 40vh;
   }

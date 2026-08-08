@@ -1,108 +1,142 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
-/* ===== Light Theme (default) ===== */
+/* =====================================================================
+   SHADOW MODEL — read this before touching any shadow variable below.
+   Old approach used a symmetric dual-offset blurred shadow (dark shadow
+   on one side, light "glow" on the other, both with large blur radii).
+   Against a near-black page that light offset reads as an ambient halo —
+   i.e. a glow, which is exactly what was flagged as wrong.
+   New approach: ONE directional drop shadow (like a real object sitting
+   under a single light source, offset down, not spread on all sides) plus
+   a 1px hairline inset highlight for the bevel edge. No blurred light
+   offset anywhere. This is closer to true flat clay/soft-UI, and it
+   cannot visually read as a glow because nothing radiates outward from
+   the shape symmetrically.
+   ===================================================================== */
+
+/* ===== Light Theme — Terra Monitor (default) ===== */
 :root {
   color-scheme: light;
-  --glass-bg: rgba(255, 248, 240, 0.78);
-  --glass-bg-hover: rgba(255, 244, 231, 0.9);
-  --glass-border: rgba(171, 114, 62, 0.22);
-  --glass-highlight: rgba(255, 225, 196, 0.7);
-  --glass-shadow: rgba(86, 43, 17, 0.12);
-  --glass-blur: 18px;
 
-  --bg-primary: #f6efe6;
-  --bg-secondary: #efe0cf;
-  --bg-surface: rgba(255, 251, 246, 0.9);
-  --bg-card: var(--glass-bg);
-  --bg-input: rgba(255, 250, 244, 0.88);
+  /* Base surfaces — sand tones. Page is visibly deeper/more saturated
+     than the card; the card is the lightest surface on the page. */
+  --bg-primary: #D8C393;      /* page */
+  --bg-secondary: #CDBB89;
+  --bg-surface: #F6F1E6;
+  --bg-card: #F6F1E6;         /* card — clearly, unmistakably lighter than page */
+  --bg-input: #E4D3A9;        /* pressed/input — between page and card */
+  --clay-surface: #F6F1E6;
+  --clay-surface-pressed: #C9B385;
 
-  --text-primary: #2d1b12;
-  --text-secondary: #6c4b39;
-  --text-muted: #9a7c67;
+  --text-primary: #241F1A;
+  --text-secondary: #5A4930;
+  --text-muted: #857151;
   --text-tertiary: var(--text-muted);
 
-  --rust: #a74d2a;
-  --ochre: #c8891a;
-  --amber: #e0a531;
-  --magma: #c44921;
-  --lava: #ef6a34;
-  --clay: #b47556;
-  --slate: #4f5c63;
+  --rust: #C2591D;
+  --ochre: #B8860B;
+  --amber: #B8860B;
+  --clay-deep: #8B4513;
+  --magma: #C2591D;
+  --lava: #A9450F;
+  --clay: #8B4513;
+  --slate: #6E5E49;
+  --alert: #B8331A;
 
-  --mag-low: #8f9a8a;
-  --mag-medium: #c8891a;
-  --mag-high: #c44921;
-  --mag-extreme: #7f1d14;
+  --mag-low: #74815F;
+  --mag-medium: #B8860B;
+  --mag-high: #C2591D;
+  --mag-extreme: #B8331A;
 
-  --shadow-soft: 0 10px 30px rgba(79, 40, 15, 0.12);
-  --shadow-medium: 0 18px 48px rgba(79, 40, 15, 0.18);
-  --shadow-glow: 0 0 0 1px rgba(255, 210, 168, 0.35), 0 18px 40px rgba(196, 73, 33, 0.18);
+  /* Directional shadow only — no blurred light offset, no glow */
+  --shadow-color: 30, 22, 12;   /* rgb triplet for the shadow's own color, warm-dark */
+  --clay-shadow-outer:
+    0 6px 14px rgba(var(--shadow-color), 0.22),
+    0 2px 4px rgba(var(--shadow-color), 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --clay-shadow-pressed:
+    inset 0 3px 8px rgba(var(--shadow-color), 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+
+  --shadow-soft: 0 3px 8px rgba(var(--shadow-color), 0.16);
+  --shadow-medium: 0 8px 18px rgba(var(--shadow-color), 0.22), 0 2px 5px rgba(var(--shadow-color), 0.14);
+  --shadow-elevated: 0 12px 26px rgba(var(--shadow-color), 0.26), 0 4px 8px rgba(var(--shadow-color), 0.16);
   --shadow-sm: var(--shadow-soft);
   --shadow-md: var(--shadow-medium);
-  --shadow-lg: var(--shadow-glow);
+  --shadow-lg: var(--shadow-elevated);
 
   --accent: var(--rust);
-  --accent-hover: var(--magma);
-  --accent-light: rgba(200, 137, 26, 0.12);
-  --danger: var(--magma);
-  --success: #5c816b;
-  --warning: var(--amber);
-  --border: var(--glass-border);
-  --divider: rgba(171, 114, 62, 0.16);
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --accent-hover: var(--clay-deep);
+  --accent-light: rgba(184, 134, 11, 0.18);
+  --danger: var(--alert);
+  --success: #52785f;
+  --warning: var(--ochre);
+
+  --border: transparent;
+  --divider: rgba(90, 73, 48, 0.22);
+  --radius-sm: 14px;
+  --radius-md: 22px;
+  --radius-lg: 30px;
 }
 
-/* ===== Dark Theme ===== */
+/* ===== Dark Theme — Molten Core ===== */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --glass-bg: rgba(28, 21, 18, 0.74);
-  --glass-bg-hover: rgba(40, 29, 24, 0.86);
-  --glass-border: rgba(255, 198, 143, 0.16);
-  --glass-highlight: rgba(255, 181, 109, 0.15);
-  --glass-shadow: rgba(0, 0, 0, 0.45);
-  --glass-blur: 18px;
 
-  --bg-primary: #0e0b09;
-  --bg-secondary: #17100d;
-  --bg-surface: rgba(28, 21, 18, 0.92);
-  --bg-card: var(--glass-bg);
-  --bg-input: rgba(34, 25, 21, 0.9);
+  --bg-primary: #0A0908;      /* page — near-black */
+  --bg-secondary: #120D09;
+  --bg-surface: #150F0A;
+  --bg-card: #221A12;         /* card — a real, visible step up from page */
+  --bg-input: #150F0A;        /* pressed/input — darker than card */
+  --clay-surface: #221A12;
+  --clay-surface-pressed: #130D08;
 
-  --text-primary: #f5e7d8;
-  --text-secondary: #d6b8a1;
-  --text-muted: #a98c77;
+  --text-primary: #F3E6CE;
+  --text-secondary: #D3BE9A;
+  --text-muted: #96805F;
   --text-tertiary: var(--text-muted);
 
-  --rust: #d46f3a;
-  --ochre: #d49a2e;
-  --amber: #f1bc4f;
-  --magma: #f0622d;
-  --lava: #ff8a4c;
-  --clay: #b67e63;
-  --slate: #7b8b92;
+  --rust: #EA580C;
+  --ochre: #F59E0B;
+  --amber: #F59E0B;
+  --clay-deep: #B8460F;
+  --magma: #EA580C;
+  --lava: #F59E0B;
+  --clay: #B8460F;
+  --slate: #6E6455;
+  --alert: #DC2626;
 
-  --mag-low: #8ba18d;
-  --mag-medium: #e0a531;
-  --mag-high: #f0622d;
-  --mag-extreme: #ff5d32;
+  --mag-low: #839a85;
+  --mag-medium: #F59E0B;
+  --mag-high: #EA580C;
+  --mag-extreme: #DC2626;
 
-  --shadow-soft: 0 12px 34px rgba(0, 0, 0, 0.38);
-  --shadow-medium: 0 20px 56px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 0 1px rgba(255, 184, 102, 0.18), 0 0 40px rgba(240, 98, 45, 0.18);
+  /* Pure black-based directional shadow — cannot read as a colored glow */
+  --shadow-color: 0, 0, 0;
+  --clay-shadow-outer:
+    0 8px 18px rgba(var(--shadow-color), 0.55),
+    0 2px 5px rgba(var(--shadow-color), 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --clay-shadow-pressed:
+    inset 0 3px 8px rgba(var(--shadow-color), 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+
+  --shadow-soft: 0 4px 10px rgba(var(--shadow-color), 0.4);
+  --shadow-medium: 0 10px 22px rgba(var(--shadow-color), 0.5), 0 3px 7px rgba(var(--shadow-color), 0.35);
+  --shadow-elevated: 0 16px 32px rgba(var(--shadow-color), 0.55), 0 5px 10px rgba(var(--shadow-color), 0.4);
   --shadow-sm: var(--shadow-soft);
   --shadow-md: var(--shadow-medium);
-  --shadow-lg: var(--shadow-glow);
+  --shadow-lg: var(--shadow-elevated);
 
   --accent: var(--amber);
-  --accent-hover: var(--lava);
-  --accent-light: rgba(241, 188, 79, 0.12);
-  --danger: var(--lava);
+  --accent-hover: var(--rust);
+  --accent-light: rgba(245, 158, 11, 0.16);
+  --danger: var(--alert);
   --success: #84b69d;
   --warning: var(--amber);
-  --border: var(--glass-border);
-  --divider: rgba(255, 198, 143, 0.11);
+
+  --border: transparent;
+  --divider: rgba(245, 158, 11, 0.12);
 }
 
 /* ===== Reset & Base ===== */
@@ -118,10 +152,8 @@ html {
 
 body {
   font-family: 'Manrope', 'Segoe UI', sans-serif;
-  background:
-    radial-gradient(circle at top left, rgba(224, 165, 49, 0.18), transparent 30%),
-    radial-gradient(circle at 80% 10%, rgba(196, 73, 33, 0.16), transparent 26%),
-    linear-gradient(180deg, var(--bg-secondary), var(--bg-primary));
+  background-color: var(--bg-primary);
+  background-image: none; /* explicit: no gradient background of any kind */
   color: var(--text-primary);
   line-height: 1.6;
   min-height: 100vh;
@@ -136,33 +168,18 @@ body {
   background: transparent;
   position: relative;
   z-index: 0;
+  overflow-x: hidden;
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(120deg, rgba(255, 255, 255, 0.04), transparent 28%),
-    radial-gradient(circle at 50% 0%, rgba(255, 227, 187, 0.08), transparent 35%);
-  mix-blend-mode: screen;
-  opacity: 0.8;
-  z-index: -1;
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 100% 24px, 24px 100%;
-  opacity: 0.14;
-  z-index: -1;
-}
+/* NOTE on stray colored edge bars: body/#root overflow-x:hidden does not
+   clip position:fixed elements (they're positioned against the viewport,
+   not any ancestor). If a colored bar is still visible at any edge after
+   this ships, it's a position:fixed component (an off-canvas Drawer, a
+   debug ribbon) that has to be found in devtools and removed at the
+   component level — no rule in these CSS files can reach it.
+   The rust-colored vertical line on the scrollbar track is intentional —
+   see the *::-webkit-scrollbar-thumb rule below — not a bug. If you want
+   it removed or muted, that's a one-line change there. */
 
 a {
   color: var(--accent);
@@ -173,7 +190,7 @@ a:hover {
   color: var(--accent-hover);
 }
 
-/* ===== Scrollbar ===== */
+/* ===== Scrollbar — flat solid color, no gradient thumb ===== */
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -182,15 +199,15 @@ a:hover {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--ochre), var(--rust));
+  background: var(--rust);
   border-radius: 999px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--amber), var(--magma));
+  background: var(--accent-hover);
 }
 
 ::selection {
-  background: rgba(224, 165, 49, 0.28);
+  background: var(--accent-light);
   color: var(--text-primary);
 }
 
@@ -206,17 +223,30 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid rgba(224, 165, 49, 0.55);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* ===== Shared Surface Treatment ===== */
-.glass-surface {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-soft);
+.glass-surface, .clay-surface {
+  background: var(--clay-surface);
+  background-image: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--clay-shadow-outer);
+  border: none;
+}
+
+/* ===== Shadow-safe wrapper pattern =====
+   Use on any element that needs BOTH border-radius clipping (map, table
+   scroll) AND a visible outer shadow. Requires a matching wrapper <div>
+   in JSX. */
+.clay-shadow-wrapper {
+  border-radius: inherit;
+  box-shadow: var(--clay-shadow-outer);
+}
+.clay-clip-inner {
+  border-radius: inherit;
+  overflow: hidden;
 }
 
 /* ===== MUI Overrides ===== */
@@ -224,43 +254,111 @@ select:focus-visible {
   color: var(--text-primary) !important;
 }
 .MuiOutlinedInput-notchedOutline {
-  border-color: var(--border) !important;
+  border-color: transparent !important;
 }
-.MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
-  border-color: var(--accent) !important;
+.MuiOutlinedInput-root {
+  border-radius: var(--radius-sm) !important;
+  background: var(--bg-input) !important;
+  background-image: none !important;
+  box-shadow: var(--clay-shadow-pressed) !important;
+}
+.MuiInputBase-input {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
 }
 .MuiInputLabel-root {
   color: var(--text-secondary) !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
 }
 .MuiFormHelperText-root {
   color: var(--text-tertiary) !important;
 }
 .MuiTypography-root {
   color: var(--text-primary);
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+.MuiTypography-root[style*='text-transform: uppercase'] {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
 }
 .MuiPaper-root {
-  background: var(--glass-bg) !important;
+  background: var(--clay-surface) !important;
+  background-image: none !important;
   color: var(--text-primary) !important;
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: var(--shadow-soft) !important;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: none !important;
+  box-shadow: var(--clay-shadow-outer) !important;
 }
 .MuiTableCell-root {
   color: var(--text-primary) !important;
   border-bottom-color: var(--divider) !important;
+  font-size: 0.92rem !important;
 }
 .MuiTableHead-root .MuiTableCell-root {
   font-weight: 600 !important;
-  color: var(--amber) !important;
-  background: linear-gradient(180deg, rgba(255, 235, 196, 0.18), rgba(255, 235, 196, 0.08)) !important;
+  color: var(--accent) !important;
+  background: var(--clay-surface-pressed) !important;
   font-size: 0.75rem !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
 }
+.MuiTableRow-root:hover .MuiTableCell-root {
+  background: var(--accent-light) !important;
+}
+.MuiTableRow-root.Mui-selected .MuiTableCell-root,
+.MuiTableRow-root.Mui-selected:hover .MuiTableCell-root {
+  background: var(--accent-light) !important;
+}
+.MuiButton-root {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  border-radius: var(--radius-sm) !important;
+  background-image: none !important;
+}
+.MuiButton-root:hover {
+  transform: translateY(-1px);
+}
+.MuiButton-root:active {
+  transform: translateY(0);
+}
+.MuiButton-text,
+.MuiButton-outlined,
+.MuiButton-contained {
+  box-shadow: none;
+}
+
+/* ===== Off-palette color catch-all =====
+   Anything MUI colors purple/pink/blue by default (unthemed primary or
+   secondary) gets forced onto the palette. This covers both <button> and
+   <a> since CTA-style links are often rendered as anchors, not buttons —
+   which is the most likely reason the "Open Dashboard" override in
+   App.css wasn't taking effect: if that element is an <a>, a `button.`
+   selector never matches it regardless of !important. */
+button.MuiButton-containedSecondary,
+a.MuiButton-containedSecondary,
+button[class*="MuiButton-colorSecondary"],
+a[class*="MuiButton-colorSecondary"] {
+  background: var(--clay-surface) !important;
+  background-image: none !important;
+  color: var(--rust) !important;
+  box-shadow: var(--shadow-soft) !important;
+  border: none !important;
+}
+button[class*="MuiButton-contained"]:not(.MuiButton-containedPrimary):not(.MuiButton-containedSecondary):not(.search-btn),
+a[class*="MuiButton-contained"]:not(.MuiButton-containedPrimary):not(.MuiButton-containedSecondary) {
+  background: var(--clay-surface) !important;
+  background-image: none !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-soft) !important;
+}
+
 .MuiCircularProgress-root {
   color: var(--accent) !important;
 }
 .MuiChip-root {
-  backdrop-filter: blur(10px);
+  backdrop-filter: none;
+  background: var(--clay-surface) !important;
+  background-image: none !important;
+  box-shadow: var(--shadow-soft) !important;
 }

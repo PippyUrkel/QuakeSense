@@ -35,22 +35,11 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 })
 
-import LightModeIcon from '@mui/material/SvgIcon'
-import DarkModeIcon from '@mui/material/SvgIcon'
+import { FaSun, FaMoon, FaSearch, FaExternalLinkAlt } from 'react-icons/fa'
 
 /* Lightweight inline SVG icons */
-const SunIcon = (props) => (
-  <LightModeIcon {...props} viewBox="0 0 24 24">
-    <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z" />
-  </LightModeIcon>
-)
-const MoonIcon = (props) => (
-  <DarkModeIcon {...props} viewBox="0 0 24 24">
-    <path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
-  </DarkModeIcon>
-)
-const SearchIcon = () => <span style={{ fontSize: '1rem' }}>🌐</span>
-const OpenLinkIcon = () => <span style={{ fontSize: '0.9rem' }}>↗</span>
+const SearchIcon = (props) => <FaSearch {...props} />
+const OpenLinkIcon = (props) => <FaExternalLinkAlt {...props} />
 
 function LocationPicker({ setLatitude, setLongitude }) {
   useMapEvents({
@@ -134,7 +123,7 @@ function App() {
             <Link to="/">Home</Link>
             <Link to="/about">About</Link>
             <IconButton onClick={toggleTheme} size="small" sx={{ ml: 1, color: 'var(--text-secondary)' }}>
-              {theme === 'light' ? <MoonIcon fontSize="small" /> : <SunIcon fontSize="small" />}
+              {theme === 'light' ? <FaMoon size={14} /> : <FaSun size={14} />}
             </IconButton>
           </div>
         </nav>
@@ -200,125 +189,136 @@ function App() {
                   </Box>
                 </div>
 
-                {/* Map Panel */}
-                <div className="map-section">
-                  <MapContainer
-                    center={[28.3949, 84.124]}
-                    zoom={4}
-                    minZoom={2}
-                    maxBounds={[[-85, -180], [85, 180]]}
-                    maxBoundsViscosity={1.0}
-                    worldCopyJump={false}
-                    style={{ height: '100%', width: '100%' }}
-                  >
-                    <TileLayer
-                      key={theme}
-                      url={
-                        theme === 'dark'
-                          ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                          : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-                      }
-                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                    />
-                    <LocationPicker setLatitude={setLatitude} setLongitude={setLongitude} />
-                    {latitude && longitude && (
-                      <>
-                        <Marker position={[latitude, longitude]} />
-                        <Circle
-                          center={[latitude, longitude]}
-                          radius={maxradiuskm * 1000}
-                          pathOptions={{
-                            color: theme === 'dark' ? '#f1bc4f' : '#c8891a',
-                            fillColor: theme === 'dark' ? '#f0622d' : '#e0a531',
-                            fillOpacity: 0.15,
-                            weight: 2
-                          }}
-                        />
-                      </>
-                    )}
-                  </MapContainer>
+                {/* Map Panel — wrapped so .map-section-wrapper (shadow + fixed
+                    height) and .map-section (clip + leaflet) split as the
+                    CSS expects. Without this wrapper, .map-section had no
+                    height source of its own and would collapse. */}
+                <div className="map-section-wrapper">
+                  <div className="map-section">
+                    <MapContainer
+                      center={[28.3949, 84.124]}
+                      zoom={4}
+                      minZoom={2}
+                      maxBounds={[[-85, -180], [85, 180]]}
+                      maxBoundsViscosity={1.0}
+                      worldCopyJump={false}
+                      style={{ height: '100%', width: '100%' }}
+                    >
+                      <TileLayer
+                        key={theme}
+                        url={
+                          theme === 'dark'
+                            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                            : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+                        }
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                      />
+                      <LocationPicker setLatitude={setLatitude} setLongitude={setLongitude} />
+                      {latitude && longitude && (
+                        <>
+                          <Marker position={[latitude, longitude]} />
+                          <Circle
+                            center={[latitude, longitude]}
+                            radius={maxradiuskm * 1000}
+                            pathOptions={{
+                              color: theme === 'dark' ? '#f1bc4f' : '#c8891a',
+                              fillColor: theme === 'dark' ? '#f0622d' : '#e0a531',
+                              fillOpacity: 0.15,
+                              weight: 2
+                            }}
+                          />
+                        </>
+                      )}
+                    </MapContainer>
+                  </div>
                 </div>
 
-                {/* Results Section */}
-                <div className="output-section">
-                  {loading ? (
-                    <Box display="flex" justifyContent="center" alignItems="center" py={6}>
-                      <CircularProgress size={32} />
-                    </Box>
-                  ) : earthquakes.length > 0 ? (
-                    <>
-                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                        <Typography variant="subtitle2" sx={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, fontSize: '0.75rem' }}>
-                          Results — {earthquakes.length} earthquakes found
-                        </Typography>
-                        <Button
-                          variant="contained"
-                          color="secondary"
-                          size="small"
-                          component={Link}
-                          to="/dashboard"
-                          state={{ earthquakes, starttime, endtime, minmagnitude, latitude, longitude, maxradiuskm, orderby }}
-                        >
-                          Open Dashboard →
-                        </Button>
+                {/* Results Section — wrapped so .output-section-wrapper's
+                    grid-column: 1 / -1 actually applies. This one container
+                    holds all four states (loading / results / no-match /
+                    the "select a location" hint), so wrapping it once makes
+                    all of them the full-width bottom row you're after. */}
+                <div className="output-section-wrapper">
+                  <div className="output-section">
+                    {loading ? (
+                      <Box display="flex" justifyContent="center" alignItems="center" py={6}>
+                        <CircularProgress size={32} />
                       </Box>
-                      <TableContainer component={Paper} elevation={0} sx={{ backgroundColor: 'transparent !important', boxShadow: 'none !important' }}>
-                        <Table size="small">
-                          <TableHead>
-                            <TableRow>
-                              <TableCell>Magnitude</TableCell>
-                              <TableCell>Place</TableCell>
-                              <TableCell>Time</TableCell>
-                              <TableCell align="right">Details</TableCell>
-                            </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {earthquakes.map((eq, index) => (
-                              <TableRow key={index} sx={{ '&:hover': { backgroundColor: 'var(--accent-light)' } }}>
-                                <TableCell>
-                                  <Chip
-                                    label={eq.properties.mag?.toFixed(1)}
-                                    size="small"
-                                    sx={{
-                                      backgroundColor: getMagnitudeColor(eq.properties.mag),
-                                      color: '#fff7ef',
-                                      fontWeight: 700,
-                                      fontSize: '0.75rem',
-                                      height: '24px',
-                                      boxShadow: '0 8px 18px rgba(0, 0, 0, 0.18)',
-                                    }}
-                                  />
-                                </TableCell>
-                                <TableCell sx={{ maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {eq.properties.place}
-                                </TableCell>
-                                <TableCell sx={{ whiteSpace: 'nowrap', color: 'var(--text-secondary) !important', fontSize: '0.825rem' }}>
-                                  {new Date(eq.properties.time).toLocaleString()}
-                                </TableCell>
-                                <TableCell align="right">
-                                  <IconButton size="small" component="a" href={eq.properties.url} target="_blank" rel="noopener noreferrer" sx={{ color: 'var(--accent)' }}>
-                                    <OpenLinkIcon />
-                                  </IconButton>
-                                </TableCell>
+                    ) : earthquakes.length > 0 ? (
+                      <>
+                        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                          <Typography variant="subtitle2" sx={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, fontSize: '0.75rem' }}>
+                            Results — {earthquakes.length} earthquakes found
+                          </Typography>
+                          <Button
+                            variant="contained"
+                            color="secondary"
+                            size="small"
+                            component={Link}
+                            to="/dashboard"
+                            state={{ earthquakes, starttime, endtime, minmagnitude, latitude, longitude, maxradiuskm, orderby }}
+                          >
+                            Open Dashboard →
+                          </Button>
+                        </Box>
+                        <TableContainer component={Paper} elevation={0} sx={{ backgroundColor: 'transparent !important', boxShadow: 'none !important' }}>
+                          <Table size="small">
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Magnitude</TableCell>
+                                <TableCell>Place</TableCell>
+                                <TableCell>Time</TableCell>
+                                <TableCell align="right">Details</TableCell>
                               </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </TableContainer>
-                    </>
-                  ) : fetched ? (
-                    <Box py={6} textAlign="center">
-                      <Typography variant="body2" sx={{ color: 'var(--text-tertiary)' }}>
-                        No earthquakes matched your criteria. Try adjusting the filters.
-                      </Typography>
-                    </Box>
-                  ) : (
-                    <Box py={6} textAlign="center">
-                      <Typography variant="body2" sx={{ color: 'var(--text-tertiary)' }}>
-                        Select a location on the map and set your parameters to search.
-                      </Typography>
-                    </Box>
-                  )}
+                            </TableHead>
+                            <TableBody>
+                              {earthquakes.map((eq, index) => (
+                                <TableRow key={index} sx={{ '&:hover': { backgroundColor: 'var(--accent-light)' } }}>
+                                  <TableCell>
+                                    <Chip
+                                      label={eq.properties.mag?.toFixed(1)}
+                                      size="small"
+                                      sx={{
+                                        backgroundColor: getMagnitudeColor(eq.properties.mag),
+                                        color: '#fff7ef',
+                                        fontWeight: 700,
+                                        fontSize: '0.75rem',
+                                        height: '24px',
+                                        boxShadow: '0 8px 18px rgba(0, 0, 0, 0.18)',
+                                      }}
+                                    />
+                                  </TableCell>
+                                  <TableCell sx={{ maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    {eq.properties.place}
+                                  </TableCell>
+                                  <TableCell sx={{ whiteSpace: 'nowrap', color: 'var(--text-secondary) !important', fontSize: '0.825rem' }}>
+                                    {new Date(eq.properties.time).toLocaleString()}
+                                  </TableCell>
+                                  <TableCell align="right">
+                                    <IconButton size="small" component="a" href={eq.properties.url} target="_blank" rel="noopener noreferrer" sx={{ color: 'var(--accent)' }}>
+                                      <OpenLinkIcon />
+                                    </IconButton>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+                      </>
+                    ) : fetched ? (
+                      <Box py={6} textAlign="center">
+                        <Typography variant="body2" sx={{ color: 'var(--text-tertiary)' }}>
+                          No earthquakes matched your criteria. Try adjusting the filters.
+                        </Typography>
+                      </Box>
+                    ) : (
+                      <Box py={6} textAlign="center">
+                        <Typography variant="body2" sx={{ color: 'var(--text-tertiary)' }}>
+                          Select a location on the map and set your parameters to search.
+                        </Typography>
+                      </Box>
+                    )}
+                  </div>
                 </div>
               </div>
             }

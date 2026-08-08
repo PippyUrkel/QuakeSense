@@ -28,51 +28,81 @@
   gap: 20px;
 }
 
-.dashboard-item {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent), var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  padding: 20px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-soft);
-  display: flex;
-  flex-direction: column;
-  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
-  overflow: hidden;
+/* ===== Card =====
+   Wrapper carries the shadow, inner element carries the clip. Requires:
+   <div className="dashboard-item-wrapper"><div className="dashboard-item">
+   ...card content...</div></div> */
+.dashboard-item-wrapper {
+  border-radius: 24px;
+  box-shadow: var(--clay-shadow-outer);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
-.dashboard-item:hover {
+.dashboard-item-wrapper:hover {
   box-shadow: var(--shadow-medium);
   transform: translateY(-2px);
-  border-color: rgba(224, 165, 49, 0.32);
 }
 
-.dashboard-item:nth-child(1) { grid-area: a; }
-.dashboard-item:nth-child(2) { grid-area: b; }
-.dashboard-item:nth-child(3) { grid-area: c; }
-.dashboard-item:nth-child(4) { grid-area: d; }
-.dashboard-item:nth-child(5) { grid-area: e; }
-.dashboard-item:nth-child(6) { grid-area: f; }
-.dashboard-item:nth-child(7) { grid-area: g; }
-.dashboard-item:nth-child(8) { grid-area: h; }
-.dashboard-item:nth-child(9) { grid-area: i; }
+.dashboard-item {
+  background: var(--bg-card);
+  background-image: none;
+  padding: 18px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+}
 
-.dashboard-item:nth-child(1),
-.dashboard-item:nth-child(2),
-.dashboard-item:nth-child(9) {
+.dashboard-item-wrapper:nth-child(1) { grid-area: a; }
+.dashboard-item-wrapper:nth-child(2) { grid-area: b; }
+.dashboard-item-wrapper:nth-child(3) { grid-area: c; }
+.dashboard-item-wrapper:nth-child(4) { grid-area: d; }
+.dashboard-item-wrapper:nth-child(5) { grid-area: e; }
+.dashboard-item-wrapper:nth-child(6) { grid-area: f; }
+.dashboard-item-wrapper:nth-child(7) { grid-area: g; }
+.dashboard-item-wrapper:nth-child(8) { grid-area: h; }
+.dashboard-item-wrapper:nth-child(9) { grid-area: i; }
+
+/* Only the map card (b) genuinely needs a tall fixed min-height.
+   Summary and single-bar cards size to content instead — this is the fix
+   for the dead vertical space flagged earlier. */
+.dashboard-item-wrapper:nth-child(2) {
   min-height: 320px;
+}
+
+/* Magnitude-by-Region-style single-bar charts: the bar itself was
+   stretching to fill the entire available box, which is a Chart.js
+   sizing/aspect-ratio problem (maintainAspectRatio / bar thickness in the
+   chart options, not CSS) — but capping this container's height stops it
+   from ballooning into unused card space regardless of what the chart
+   options do. */
+.dashboard-item-content--compact {
+  max-height: 220px;
 }
 
 /* ===== Chart Titles ===== */
 .dashboard-item-title {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--amber);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  text-transform: none;
+  letter-spacing: 0.03em;
   margin-bottom: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dashboard-item-meta {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 /* ===== Chart Content ===== */
@@ -84,15 +114,35 @@
   position: relative;
   overflow: hidden;
   width: 100%;
+  min-height: 220px;
+  background: var(--bg-input);
+  background-image: none;
+  border-radius: var(--radius-sm);
 }
 
 .dashboard-item-content canvas {
   width: 100% !important;
   height: 100% !important;
-  max-height: 300px;
+  max-height: 280px;
 }
 
-/* ===== Correlation Matrix ===== */
+.chart-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 0 20px;
+}
+
+/* ===== Correlation Matrix — real contrast scale =====
+   data-value-band is bound in JS per cell: |value| > 0.5 = strong, else
+   weak; sign picks positive/negative. Diagonal (1.00) should always
+   resolve to strong-positive. */
 .correlation-matrix {
   width: 100%;
   border-collapse: collapse;
@@ -104,47 +154,116 @@
 }
 .correlation-matrix th,
 .correlation-matrix td {
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--divider);
   padding: 10px 12px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition: box-shadow 0.15s ease, background-color 0.15s ease;
 }
 .correlation-matrix th {
-  background: linear-gradient(180deg, rgba(255, 235, 196, 0.2), rgba(255, 235, 196, 0.08));
+  background: var(--clay-surface-pressed);
   font-weight: 600;
-  color: var(--amber);
+  color: var(--accent);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  text-transform: none;
+  letter-spacing: 0.02em;
 }
 .correlation-matrix td {
-  background: var(--glass-bg);
+  background: var(--bg-input);
+}
+
+.matrix-cell[data-value-band="strong-positive"] {
+  background: var(--amber);
+  color: #1C1712;
+  font-weight: 700;
+}
+.matrix-cell[data-value-band="weak-positive"] {
+  background: var(--clay-surface-pressed);
+  color: var(--text-primary);
+}
+.matrix-cell[data-value-band="weak-negative"] {
+  background: rgba(220, 38, 38, 0.32);
+  color: var(--text-primary);
+}
+.matrix-cell[data-value-band="strong-negative"] {
+  background: var(--alert);
+  color: #1C1712;
+  font-weight: 700;
+}
+.matrix-cell[data-value-band]:hover {
+  box-shadow: var(--shadow-soft);
 }
 
 .matrix-cell-number:hover {
-  transform: scale(1.02);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--shadow-soft);
 }
-
 .matrix-cell-label {
   color: var(--text-secondary);
   font-weight: 600;
 }
-
 .matrix-cell-positive {
-  color: var(--amber);
+  color: var(--accent);
+}
+.matrix-cell-negative {
+  color: var(--alert);
 }
 
-.matrix-cell-negative {
-  color: #ffb29c;
+.dashboard-item .MuiPaper-root,
+.dashboard-item .MuiTableContainer-root {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+.dashboard-item .MuiTypography-root {
+  text-transform: none !important;
 }
 
 /* ===== Leaflet in Dashboard ===== */
 .dashboard-item .leaflet-container {
   width: 100% !important;
   height: 320px !important;
-  border-radius: var(--radius-sm);
+  border-radius: 18px;
   z-index: 1;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: var(--clay-shadow-pressed);
+}
+
+.dashboard-item .leaflet-tile-pane {
+  filter: saturate(0.55) contrast(1.05) brightness(0.9) sepia(0.32) hue-rotate(-6deg);
+}
+
+:root[data-theme='dark'] .dashboard-item .leaflet-tile-pane {
+  filter: saturate(0.65) contrast(1.08) brightness(0.6) sepia(0.22) hue-rotate(-10deg);
+}
+
+/* Same CSS-only marker recolor as the home-page map */
+.dashboard-item .leaflet-marker-icon {
+  filter: hue-rotate(170deg) saturate(2.2) brightness(0.85) contrast(1.1);
+}
+.dashboard-item .leaflet-marker-shadow {
+  filter: none;
+}
+
+.dashboard-item .leaflet-control-attribution {
+  background: var(--clay-surface) !important;
+  color: var(--text-secondary) !important;
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+}
+
+.dashboard-item .leaflet-control-attribution a {
+  color: var(--accent) !important;
+}
+
+.dashboard-item .leaflet-popup-content-wrapper,
+.dashboard-item .leaflet-popup-tip {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-soft);
+}
+
+.dashboard-item .leaflet-popup-content {
+  margin: 10px 12px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.85rem;
 }
 
 /* ===== Dashboard Loading ===== */
@@ -155,6 +274,10 @@
   min-height: 400px;
   color: var(--text-tertiary);
   font-size: 0.95rem;
+}
+
+.dashboard-item .MuiCircularProgress-root {
+  color: var(--accent) !important;
 }
 
 /* ===== Responsive ===== */
