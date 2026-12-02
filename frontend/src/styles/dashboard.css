@@ -365,6 +365,14 @@
   filter: saturate(0.65) contrast(1.08) brightness(0.6) sepia(0.22) hue-rotate(-10deg);
 }
 
+:root[data-theme='dark'] .dashboard-item .leaflet-tile-pane:has(.osm-dark-tiles) {
+  filter: brightness(0.65) invert(1) contrast(2.2) hue-rotate(200deg) saturate(0.35);
+}
+
+:root[data-theme='dark'] .dashboard-item .osm-dark-tiles {
+  filter: brightness(0.65) invert(1) contrast(2.2) hue-rotate(200deg) saturate(0.35);
+}
+
 /* ===== Terracotta pin markers — teardrop shape instead of a generic dot,
    colored by the same magnitude scale used everywhere else. ===== */
 .dashboard-item .quake-pin {

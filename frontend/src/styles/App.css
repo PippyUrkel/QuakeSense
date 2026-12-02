@@ -183,6 +183,14 @@
   filter: saturate(0.65) contrast(1.08) brightness(0.62) sepia(0.22) hue-rotate(-10deg);
 }
 
+:root[data-theme='dark'] .map-section .leaflet-tile-pane:has(.osm-dark-tiles) {
+  filter: brightness(0.65) invert(1) contrast(2.2) hue-rotate(200deg) saturate(0.35);
+}
+
+:root[data-theme='dark'] .map-section .osm-dark-tiles {
+  filter: brightness(0.65) invert(1) contrast(2.2) hue-rotate(200deg) saturate(0.35);
+}
+
 .map-section .leaflet-control-container,
 .map-section .leaflet-control-attribution {
   font-size: 0.72rem;

@@ -10,18 +10,21 @@ const formatDegrees = (value) => {
   return Number.isNaN(num) ? "—" : `${num.toFixed(2)}°`;
 };
 
-const CardHeader = ({ icon: Icon, title, desc }) => (
+const CardHeader = (props) => {
+  const Icon = props.icon
+  return (
     <div className="dashboard-item-header">
       <div className="dashboard-item-heading">
         <Icon className="dashboard-item-icon" />
         <div>
-          <span className="dashboard-item-name">{title}</span>
-          <span className="dashboard-item-desc">{desc}</span>
+          <span className="dashboard-item-name">{props.title}</span>
+          <span className="dashboard-item-desc">{props.desc}</span>
         </div>
       </div>
       <div className="dashboard-item-divider" />
     </div>
   )
+}
 function Summary() {
   const { state = {} } = useLocation();
 

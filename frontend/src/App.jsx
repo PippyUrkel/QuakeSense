@@ -27,6 +27,7 @@ import L from 'leaflet'
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+import { getTileConfig } from './utils/mapConfig'
 
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -66,6 +67,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [fetched, setFetched] = useState(false)
   const [theme, setTheme] = useState('dark')
+  const tileConfig = getTileConfig(theme)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -205,13 +207,11 @@ function App() {
                       style={{ height: '100%', width: '100%' }}
                     >
                       <TileLayer
-                        key={theme}
-                        url={
-                          theme === 'dark'
-                            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                            : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-                        }
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                        key={`${theme}-${tileConfig.url}`}
+                        url={tileConfig.url}
+                        attribution={tileConfig.attribution}
+                        className={tileConfig.className}
+                        maxZoom={tileConfig.maxZoom}
                       />
                       <LocationPicker setLatitude={setLatitude} setLongitude={setLongitude} />
                       {latitude && longitude && (

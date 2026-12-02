@@ -5,10 +5,7 @@ import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement
 import { MapContainer, TileLayer, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-if (typeof window !== 'undefined') {
-  window.L = L
-}
-import 'leaflet.heat'
+import { getTileConfig } from '../utils/mapConfig'
 import '../styles/dashboard.css'
 import Arima from 'arima'
 import Summary from '../components/Summary.jsx'
@@ -160,6 +157,7 @@ function Heatmap({ earthquakeData }) {
 /* ===== Dashboard Component ===== */
 function Dashboard() {
   const theme = useCurrentTheme()
+  const tileConfig = getTileConfig(theme)
   const chartOptions = buildChartOptions(theme)
   const location = useLocation()
   const { earthquakes } = location.state || { earthquakes: [] }
@@ -317,18 +315,21 @@ function Dashboard() {
 
   /* Small reusable header: icon + title + one-line description, sitting
      above a contour-style divider instead of a plain rule. */
-  const CardHeader = ({ icon: Icon, title, desc }) => (
-    <div className="dashboard-item-header">
-      <div className="dashboard-item-heading">
-        <Icon className="dashboard-item-icon" />
-        <div>
-          <span className="dashboard-item-name">{title}</span>
-          <span className="dashboard-item-desc">{desc}</span>
+  const CardHeader = (props) => {
+    const Icon = props.icon
+    return (
+      <div className="dashboard-item-header">
+        <div className="dashboard-item-heading">
+          <Icon className="dashboard-item-icon" />
+          <div>
+            <span className="dashboard-item-name">{props.title}</span>
+            <span className="dashboard-item-desc">{props.desc}</span>
+          </div>
         </div>
+        <div className="dashboard-item-divider" />
       </div>
-      <div className="dashboard-item-divider" />
-    </div>
-  )
+    )
+  }
 
   return (
     <div className="dashboard-container">
@@ -443,13 +444,11 @@ function Dashboard() {
                   style={{ height: '100%', width: '100%' }}
                 >
                   <TileLayer
-                    key={theme}
-                    url={
-                      theme === 'dark'
-                        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-                    }
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                    key={`${theme}-${tileConfig.url}`}
+                    url={tileConfig.url}
+                    attribution={tileConfig.attribution}
+                    className={tileConfig.className}
+                    maxZoom={tileConfig.maxZoom}
                   />
                   <Heatmap earthquakeData={earthquakes} />
                 </MapContainer>
